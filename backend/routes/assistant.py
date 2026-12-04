@@ -48,7 +48,7 @@ def recommend_services():
     merchant_map = {str(m["_id"]): m for m in db.merchants.find()}
     active_services = [
         sanitize_service_doc(svc, merchant_map.get(str(svc.get("merchant_id"))), cat_map.get(svc.get("category_slug")))
-        for svc in db.services.find({"is_active": True}).limit(40)
+        for svc in db.services.find({"is_active": True, "price_review_required": {"$ne": True}}).limit(40)
     ]
 
     if not Config.GEMINI_API_KEY:

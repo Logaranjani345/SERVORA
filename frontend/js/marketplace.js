@@ -1,9 +1,11 @@
 import {SERVICE_CATEGORIES} from './data.js';
 import {appState} from './state.js';
-import {escapeHtml, renderImageWithFallback} from './ui.js';
+import {escapeHtml, formatInr, getServiceFallbackImage, getServiceImage, renderImageWithFallback} from './ui.js';
 
 export function renderServicesView() {
   const {filters, categories, services, servicesLoading, servicesError} = appState;
+  const pageSize = 12;
+  const visibleServices = services.slice(0, appState.servicesPage * pageSize);
   const catList = categories.length ? categories : SERVICE_CATEGORIES;
   const optionsHtml = catList
     .map(
@@ -28,19 +30,24 @@ export function renderServicesView() {
   } else {
     resultsHtml = `
       <div class="grid-3">
-        ${services
+        ${visibleServices
           .map((svc) => {
-            const img = (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+            const img = getServiceImage(svc, catList);
+            const fallbackImage = getServiceFallbackImage(svc, catList);
             const ratingText =
               svc.review_count > 0 ? `${svc.rating_avg.toFixed(1)} (${svc.review_count})` : 'New listing';
             const availText =
               svc.availability_days && svc.availability_days.length
                 ? svc.availability_days.join(', ')
                 : 'By appointment';
+            const healthcareNotice =
+              svc.category_slug === 'healthcare-services' && svc.merchant?.healthcare_credentials_verified !== true
+                ? '<p class="meta-line" style="margin:0;color:var(--color-error);">Provider credentials pending review; appointments unavailable.</p>'
+                : '';
             return `
               <article class="service-card">
                 <div class="service-thumb">
-                  ${renderImageWithFallback(img, svc.title, svc.category_name || 'Service')}
+                  ${renderImageWithFallback(img, svc.image_alt || svc.title, svc.category_name || 'Service', fallbackImage)}
                 </div>
                 <div class="service-body">
                   <div class="meta-line">
@@ -56,8 +63,9 @@ export function renderServicesView() {
                   </p>
                   <p class="service-copy">${escapeHtml(svc.short_description || svc.description)}</p>
                   <p class="meta-line" style="margin: 0;">Available: ${escapeHtml(availText)}</p>
+                  ${healthcareNotice}
                   <div class="service-footer">
-                    <span class="price-text tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
+                    <span class="price-text tabular-nums">${escapeHtml(svc.price_review_required ? 'Currency review required' : svc.pricing_type === 'quote' ? `Packages from ${formatInr(svc.price)}` : formatInr(svc.price))}</span>
                     <button type="button" class="btn btn-primary btn-sm" data-view-service="${escapeHtml(svc.id)}">
                       View Details
                     </button>
@@ -68,6 +76,11 @@ export function renderServicesView() {
           })
           .join('')}
       </div>
+      ${
+        visibleServices.length < services.length
+          ? `<div style="display:flex; justify-content:center; margin-top:24px;"><button type="button" class="btn btn-secondary" id="load-more-services">Load More Services</button></div>`
+          : ''
+      }
     `;
   }
 
@@ -102,12 +115,12 @@ export function renderServicesView() {
             ? `<div class="grid-3">
                 ${recs
                   .map((svc) => {
-                    const img =
-                      (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+                    const img = getServiceImage(svc, catList);
+                    const fallbackImage = getServiceFallbackImage(svc, catList);
                     return `
                       <article class="service-card">
                         <div class="service-thumb">
-                          ${renderImageWithFallback(img, svc.title, svc.category_name || 'Service')}
+                          ${renderImageWithFallback(img, svc.image_alt || svc.title, svc.category_name || 'Service', fallbackImage)}
                         </div>
                         <div class="service-body">
                           <div class="meta-line">
@@ -118,7 +131,7 @@ export function renderServicesView() {
                           <h3 class="service-title">${escapeHtml(svc.title)}</h3>
                           <p class="service-copy">${escapeHtml(svc.short_description || svc.description)}</p>
                           <div class="service-footer">
-                            <span class="price-text tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
+                            <span class="price-text tabular-nums">${escapeHtml(svc.price_review_required ? 'Currency review required' : svc.pricing_type === 'quote' ? `Packages from ${formatInr(svc.price)}` : formatInr(svc.price))}</span>
                             <button type="button" class="btn btn-primary btn-sm" data-view-service="${escapeHtml(svc.id)}">
                               View Details
                             </button>
@@ -228,7 +241,7 @@ export function renderServicesView() {
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="filter-min-price">Min Price ($)</label>
+            <label class="form-label" for="filter-min-price">Minimum Price (₹)</label>
             <input
               id="filter-min-price"
               class="form-control tabular-nums"
@@ -240,7 +253,7 @@ export function renderServicesView() {
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="filter-max-price">Max Price ($)</label>
+            <label class="form-label" for="filter-max-price">Maximum Price (₹)</label>
             <input
               id="filter-max-price"
               class="form-control tabular-nums"
@@ -271,7 +284,7 @@ export function renderServicesView() {
           </div>
 
           <div class="filter-actions-row">
-            <span class="meta-line tabular-nums">${escapeHtml(services.length)} service(s) found</span>
+            <span class="meta-line tabular-nums">Showing ${escapeHtml(visibleServices.length)} of ${escapeHtml(services.length)} service(s)</span>
             <div style="display:flex; gap:10px;">
               <button type="button" class="btn btn-secondary btn-sm" id="reset-filters-btn">Reset Filters</button>
               <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
@@ -312,7 +325,9 @@ export function renderServiceDetailView() {
     `;
   }
 
-  const heroImage = (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+  const serviceCategories = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
+  const heroImage = getServiceImage(svc, serviceCategories);
+  const serviceFallbackImage = getServiceFallbackImage(svc, serviceCategories);
   const ratingText = svc.review_count > 0 ? `${svc.rating_avg.toFixed(1)} (${svc.review_count} reviews)` : 'No reviews yet';
   const slotState = appState.selectedSlotState;
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -352,10 +367,147 @@ export function renderServiceDetailView() {
 
   const unitPrice = Number(svc.price) || 0;
   const qty = Number(slotState.quantity) || 1;
-  const estTotal = (unitPrice * qty).toFixed(2);
+  const estTotal = unitPrice * qty;
   const reviews = appState.selectedServiceReviews || [];
   const isFavourite = appState.favouriteIds.includes(svc.id);
   const canReport = appState.user && ['customer', 'merchant'].includes(appState.user.role);
+  const isHealthcare = svc.category_slug === 'healthcare-services';
+  const isHealthcareVerified = isHealthcare && svc.merchant?.healthcare_credentials_verified === true;
+  const requiresHealthcareReview = isHealthcare && !isHealthcareVerified;
+  const isQuote = svc.pricing_type === 'quote';
+  const inquiry = appState.eventInquiry;
+  const healthcareCredentialsHtml =
+    isHealthcareVerified && Array.isArray(svc.merchant?.professional_credentials)
+      ? `<div class="alert alert-info" style="margin-top:12px;"><strong>Verified professional credentials</strong><ul style="margin:8px 0 0;padding-left:20px;">${svc.merchant.professional_credentials
+          .map(
+            (credential) =>
+              `<li>${escapeHtml(credential.name)}${credential.issuing_body ? ` · ${escapeHtml(credential.issuing_body)}` : ''}</li>`,
+          )
+          .join('')}</ul></div>`
+      : '';
+  const reportHtml = canReport
+    ? `
+      <div class="report-box">
+        <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="toggle-report-btn">
+          ${appState.reportOpen ? 'Cancel Report' : 'Report Listing'}
+        </button>
+        <div id="report-feedback" style="margin-top: 10px;"></div>
+        ${
+          appState.reportOpen
+            ? `
+            <form id="report-listing-form" class="form-grid" style="margin-top: 10px;">
+              <div class="form-field">
+                <label class="form-label" for="report-reason-input">Reason for Report</label>
+                <textarea
+                  id="report-reason-input"
+                  name="reason"
+                  class="form-control"
+                  minlength="5"
+                  maxlength="400"
+                  required
+                  placeholder="Describe misleading details, pricing discrepancy, or policy concern..."
+                ></textarea>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--color-error);">Submit Report</button>
+            </form>
+            `
+            : ''
+        }
+      </div>
+    `
+    : '';
+  const bookingModuleHtml = isQuote
+    ? `
+      <aside class="booking-module">
+        <div style="margin-bottom:14px;">
+          <span class="price-text tabular-nums" style="font-size:1.625rem;">Packages from ${escapeHtml(formatInr(unitPrice))}</span>
+          <p class="meta-line" style="margin:6px 0 0;">Final pricing depends on your event requirements. No payment is collected with this enquiry.</p>
+        </div>
+        <form id="event-quote-form" class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="event-date">Event Date</label>
+            <input id="event-date" name="event_date" class="form-control tabular-nums" type="date" min="${escapeHtml(todayStr)}" required value="${escapeHtml(inquiry.event_date)}" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="event-location">Event Location</label>
+            <input id="event-location" name="event_location" class="form-control" type="text" minlength="5" maxlength="240" required placeholder="Area, city, and venue details" value="${escapeHtml(inquiry.event_location)}" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="event-guest-count">Expected Guest Count</label>
+            <input id="event-guest-count" name="guest_count" class="form-control tabular-nums" type="number" min="1" max="10000" step="1" required placeholder="e.g. 80" value="${escapeHtml(inquiry.guest_count)}" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="event-requirements">Custom Requirements (optional)</label>
+            <textarea id="event-requirements" name="requirements" class="form-control" maxlength="1200" rows="4" placeholder="Share your event type, schedule, package preferences, or other details">${escapeHtml(inquiry.requirements)}</textarea>
+          </div>
+          ${inquiry.message ? `<div class="alert alert-success" role="status">${escapeHtml(inquiry.message)}</div>` : ''}
+          ${inquiry.error ? `<div class="alert alert-error" role="alert">${escapeHtml(inquiry.error)}</div>` : ''}
+          <button type="submit" class="btn btn-primary" ${inquiry.submitting ? 'disabled' : ''}>${inquiry.submitting ? 'Sending enquiry...' : 'Request a Quote'}</button>
+        </form>
+        <div id="detail-action-feedback"></div>
+        <button type="button" class="btn btn-subtle" id="detail-fav-btn" style="width:100%;margin-top:10px;">
+          ${isFavourite ? 'Saved to Favourites (Remove)' : 'Add to Favourites'}
+        </button>
+        ${reportHtml}
+      </aside>
+    `
+    : `
+      <aside class="booking-module">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px;">
+          <span class="price-text tabular-nums" style="font-size:1.625rem;">${escapeHtml(formatInr(unitPrice))}</span>
+          <span class="meta-line tabular-nums">${escapeHtml(svc.duration_minutes)} mins</span>
+        </div>
+        ${
+          isHealthcareVerified
+            ? `<div class="alert alert-success" role="status">Provider healthcare credentials verified by SERVORA.</div>`
+            : ''
+        }
+        ${
+          requiresHealthcareReview
+            ? `<div class="alert alert-info" role="status">Appointment requests are unavailable until this provider’s qualifications are verified by SERVORA. This is a non-emergency home-care service; for emergencies, contact local emergency services.</div>`
+            : ''
+        }
+        <div style="margin-bottom:14px;">
+          <strong style="display:block;font-size:0.875rem;margin-bottom:4px;">Operating Days</strong>
+          <p class="meta-line" style="margin:0;">${escapeHtml((svc.availability_days || []).join(' · ') || 'Flexible')}</p>
+        </div>
+        <div class="form-field" style="margin-bottom:14px;">
+          <label class="form-label" for="detail-date-input">Select Appointment Date</label>
+          <input id="detail-date-input" class="form-control tabular-nums" type="date" min="${escapeHtml(todayStr)}" value="${escapeHtml(selectedDate)}" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <strong style="display:block;font-size:0.875rem;margin-bottom:8px;">Available Time Slots</strong>
+          ${slotSectionHtml}
+        </div>
+        <div class="form-row-2" style="margin-bottom:14px;align-items:end;">
+          <div class="form-field">
+            <span class="form-label">Quantity</span>
+            <div class="qty-stepper">
+              <button type="button" id="detail-qty-minus" aria-label="Decrease quantity" ${qty <= 1 ? 'disabled' : ''}>-</button>
+              <span class="tabular-nums" id="detail-qty-val">${escapeHtml(qty)}</span>
+              <button type="button" id="detail-qty-plus" aria-label="Increase quantity" ${qty >= 5 ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="meta-line" style="justify-content:flex-end;">Subtotal</span>
+            <strong class="price-text tabular-nums">${escapeHtml(formatInr(estTotal))}</strong>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:16px;">
+          <label class="form-label" for="detail-instructions-input">Special Instructions (optional)</label>
+          <input id="detail-instructions-input" class="form-control" type="text" maxlength="400" placeholder="e.g. Focus on kitchen & balcony" value="${escapeHtml(slotState.instructions || '')}" />
+        </div>
+        <div id="detail-action-feedback"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn btn-primary" id="detail-book-btn" ${requiresHealthcareReview ? 'disabled aria-disabled="true"' : ''}>Book Now</button>
+          <button type="button" class="btn btn-secondary" id="detail-add-cart-btn" ${requiresHealthcareReview ? 'disabled aria-disabled="true"' : ''}>Add to Cart</button>
+          <button type="button" class="btn btn-subtle" id="detail-fav-btn">
+            ${isFavourite ? 'Saved to Favourites (Remove)' : 'Add to Favourites'}
+          </button>
+        </div>
+        ${reportHtml}
+      </aside>
+    `;
 
   const reviewsHtml = reviews.length
     ? `<div class="review-list">
@@ -395,7 +547,7 @@ export function renderServiceDetailView() {
         <div class="detail-grid">
           <div>
             <div class="detail-gallery">
-              ${renderImageWithFallback(heroImage, svc.title, svc.category_name || 'Service')}
+              ${renderImageWithFallback(heroImage, svc.image_alt || svc.title, svc.category_name || 'Service', serviceFallbackImage)}
             </div>
 
             <div class="meta-line" style="margin-bottom: 10px;">
@@ -438,6 +590,7 @@ export function renderServiceDetailView() {
                   <p style="margin: 0; color: var(--color-text-secondary); font-size: 0.9375rem;">
                     ${escapeHtml(svc.merchant.bio || 'Independent verified service provider on SERVORA.')}
                   </p>
+                  ${healthcareCredentialsHtml}
                 </div>
                 `
                 : ''
@@ -452,104 +605,7 @@ export function renderServiceDetailView() {
             </div>
           </div>
 
-          <aside class="booking-module">
-            <div style="display:flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px;">
-              <span class="price-text tabular-nums" style="font-size: 1.625rem;">$${escapeHtml(unitPrice.toFixed(2))}</span>
-              <span class="meta-line tabular-nums">${escapeHtml(svc.duration_minutes)} mins</span>
-            </div>
-
-            <div style="margin-bottom: 14px;">
-              <strong style="display:block; font-size: 0.875rem; margin-bottom: 4px;">Operating Days</strong>
-              <p class="meta-line" style="margin: 0;">${escapeHtml((svc.availability_days || []).join(' · ') || 'Flexible')}</p>
-            </div>
-
-            <div class="form-field" style="margin-bottom: 14px;">
-              <label class="form-label" for="detail-date-input">Select Appointment Date</label>
-              <input
-                id="detail-date-input"
-                class="form-control tabular-nums"
-                type="date"
-                min="${escapeHtml(todayStr)}"
-                value="${escapeHtml(selectedDate)}"
-              />
-            </div>
-
-            <div style="margin-bottom: 16px;">
-              <strong style="display:block; font-size: 0.875rem; margin-bottom: 8px;">Available Time Slots</strong>
-              ${slotSectionHtml}
-            </div>
-
-            <div class="form-row-2" style="margin-bottom: 14px; align-items: end;">
-              <div class="form-field">
-                <span class="form-label">Quantity</span>
-                <div class="qty-stepper">
-                  <button type="button" id="detail-qty-minus" aria-label="Decrease quantity" ${qty <= 1 ? 'disabled' : ''}>-</button>
-                  <span class="tabular-nums" id="detail-qty-val">${escapeHtml(qty)}</span>
-                  <button type="button" id="detail-qty-plus" aria-label="Increase quantity" ${qty >= 5 ? 'disabled' : ''}>+</button>
-                </div>
-              </div>
-              <div style="text-align: right;">
-                <span class="meta-line" style="justify-content: flex-end;">Subtotal</span>
-                <strong class="price-text tabular-nums">$${escapeHtml(estTotal)}</strong>
-              </div>
-            </div>
-
-            <div class="form-field" style="margin-bottom: 16px;">
-              <label class="form-label" for="detail-instructions-input">Special Instructions (optional)</label>
-              <input
-                id="detail-instructions-input"
-                class="form-control"
-                type="text"
-                maxlength="400"
-                placeholder="e.g. Focus on kitchen & balcony"
-                value="${escapeHtml(slotState.instructions || '')}"
-              />
-            </div>
-
-            <div id="detail-action-feedback"></div>
-
-            <div style="display:flex; flex-direction: column; gap: 10px;">
-              <button type="button" class="btn btn-primary" id="detail-book-btn">Book Now</button>
-              <button type="button" class="btn btn-secondary" id="detail-add-cart-btn">Add to Cart</button>
-              <button type="button" class="btn btn-subtle" id="detail-fav-btn">
-                ${isFavourite ? 'Saved to Favourites (Remove)' : 'Add to Favourites'}
-              </button>
-            </div>
-
-            ${
-              canReport
-                ? `
-                <div class="report-box">
-                  <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="toggle-report-btn">
-                    ${appState.reportOpen ? 'Cancel Report' : 'Report Listing'}
-                  </button>
-                  <div id="report-feedback" style="margin-top: 10px;"></div>
-                  ${
-                    appState.reportOpen
-                      ? `
-                      <form id="report-listing-form" class="form-grid" style="margin-top: 10px;">
-                        <div class="form-field">
-                          <label class="form-label" for="report-reason-input">Reason for Report</label>
-                          <textarea
-                            id="report-reason-input"
-                            name="reason"
-                            class="form-control"
-                            minlength="5"
-                            maxlength="400"
-                            required
-                            placeholder="Describe misleading details, pricing discrepancy, or policy concern..."
-                          ></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--color-error);">Submit Report</button>
-                      </form>
-                      `
-                      : ''
-                  }
-                </div>
-                `
-                : ''
-            }
-          </aside>
+          ${bookingModuleHtml}
         </div>
       </div>
     </section>
@@ -683,11 +739,13 @@ export function renderProviderDetailView() {
             : `<div class="grid-3">
                 ${services
                   .map((svc) => {
-                    const img = (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+                    const serviceCategories = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
+                    const img = getServiceImage(svc, serviceCategories);
+                    const fallbackImage = getServiceFallbackImage(svc, serviceCategories);
                     return `
                       <article class="service-card">
                         <div class="service-thumb">
-                          ${renderImageWithFallback(img, svc.title, svc.category_name)}
+                          ${renderImageWithFallback(img, svc.image_alt || svc.title, svc.category_name, fallbackImage)}
                         </div>
                         <div class="service-body">
                           <div class="meta-line">
@@ -698,7 +756,7 @@ export function renderProviderDetailView() {
                           <h3 class="service-title">${escapeHtml(svc.title)}</h3>
                           <p class="service-copy">${escapeHtml(svc.short_description || svc.description)}</p>
                           <div class="service-footer">
-                            <span class="price-text tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
+                            <span class="price-text tabular-nums">${escapeHtml(svc.price_review_required ? 'Currency review required' : svc.pricing_type === 'quote' ? `Packages from ${formatInr(svc.price)}` : formatInr(svc.price))}</span>
                             <button type="button" class="btn btn-primary btn-sm" data-view-service="${escapeHtml(svc.id)}">
                               View Details
                             </button>

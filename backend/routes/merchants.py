@@ -44,7 +44,11 @@ def list_merchants():
             if query_text not in haystack:
                 continue
 
-        active_services = list(db.services.find({"merchant_id": m["_id"], "is_active": True}))
+        active_services = list(
+            db.services.find(
+                {"merchant_id": m["_id"], "is_active": True, "price_review_required": {"$ne": True}}
+            )
+        )
         ratings = [float(s.get("rating_avg", 0)) for s in active_services if float(s.get("rating_avg", 0)) > 0]
         avg = sum(ratings) / len(ratings) if ratings else 0.0
         merchants.append(sanitize_merchant_public(m, len(active_services), avg))
@@ -69,7 +73,9 @@ def get_merchant_detail(merchant_id: str):
 
     services = []
     cat_map = {c["slug"]: c for c in db.categories.find()}
-    for svc in db.services.find({"merchant_id": m_oid, "is_active": True}).sort("created_at", -1):
+    for svc in db.services.find(
+        {"merchant_id": m_oid, "is_active": True, "price_review_required": {"$ne": True}}
+    ).sort("created_at", -1):
         services.append(sanitize_service_doc(svc, merchant_doc, cat_map.get(svc.get("category_slug"))))
 
     ratings = [s["rating_avg"] for s in services if s["rating_avg"] > 0]

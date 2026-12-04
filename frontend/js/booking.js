@@ -1,5 +1,12 @@
 import {appState} from './state.js';
-import {escapeHtml, renderImageWithFallback} from './ui.js';
+import {
+  escapeHtml,
+  formatHistoricalAmount,
+  formatInr,
+  getServiceFallbackImage,
+  getServiceImage,
+  renderImageWithFallback,
+} from './ui.js';
 
 function formatBookingStatus(status) {
   const map = {
@@ -42,7 +49,7 @@ export function renderCartCheckoutView() {
           </p>
         </div>
         <div style="text-align: right;">
-          <strong class="price-text tabular-nums">$${escapeHtml(Number(b.total_amount).toFixed(2))}</strong>
+          <strong class="price-text tabular-nums">${escapeHtml(formatHistoricalAmount(b.total_amount, b.currency_review_required))}</strong>
           <div class="meta-line" style="justify-content: flex-end; margin-top: 4px;">
             <span>${b.payment_status === 'paid' ? 'Razorpay Paid' : 'Test Checkout Verified'}</span>
           </div>
@@ -102,15 +109,16 @@ export function renderCartCheckoutView() {
 
   const itemsHtml = cart
     .map((item) => {
-      const lineTotal = (Number(item.unit_price) * Number(item.quantity)).toFixed(2);
+      const lineTotal = Number(item.unit_price) * Number(item.quantity);
       return `
         <div class="cart-item-card">
           <div class="cart-item-left">
             <div class="cart-item-thumb">
               ${renderImageWithFallback(
-                item.image || '/src/assets/images/service_home_cleaning_1796378301143.jpg',
+                getServiceImage(item, appState.categories),
                 item.service_title,
-                'Service',
+                item.category_name || 'Service',
+                getServiceFallbackImage(item, appState.categories),
               )}
             </div>
             <div>
@@ -134,7 +142,7 @@ export function renderCartCheckoutView() {
               <span class="tabular-nums">${escapeHtml(item.quantity)}</span>
               <button type="button" data-cart-qty-plus="${escapeHtml(item.cartKey)}" aria-label="Increase quantity" ${item.quantity >= 5 ? 'disabled' : ''}>+</button>
             </div>
-            <strong class="price-text tabular-nums" style="min-width: 72px; text-align: right;">$${escapeHtml(lineTotal)}</strong>
+            <strong class="price-text tabular-nums" style="min-width: 72px; text-align: right;">${escapeHtml(formatInr(lineTotal))}</strong>
             <button type="button" class="btn btn-secondary btn-sm" style="color: var(--color-error);" data-cart-remove="${escapeHtml(item.cartKey)}">
               Remove
             </button>
@@ -249,15 +257,15 @@ export function renderCartCheckoutView() {
             <h2 class="panel-title" style="margin-bottom: 14px;">Payment Summary</h2>
             <div class="summary-row">
               <span>Services Subtotal (${escapeHtml(cart.length)} item${cart.length > 1 ? 's' : ''})</span>
-              <span class="tabular-nums">$${escapeHtml(subtotal.toFixed(2))}</span>
+              <span class="tabular-nums">${escapeHtml(formatInr(subtotal))}</span>
             </div>
             <div class="summary-row">
               <span>Platform Service Fee (5%)</span>
-              <span class="tabular-nums">$${escapeHtml(platformFee.toFixed(2))}</span>
+              <span class="tabular-nums">${escapeHtml(formatInr(platformFee))}</span>
             </div>
             <div class="summary-row is-total">
               <span>Total Due</span>
-              <span class="tabular-nums">$${escapeHtml(total.toFixed(2))}</span>
+              <span class="tabular-nums">${escapeHtml(formatInr(total))}</span>
             </div>
 
             <div class="payment-mode-note">
@@ -278,7 +286,7 @@ export function renderCartCheckoutView() {
                       ${
                         checkoutSubmitting
                           ? `<span class="spinner" aria-hidden="true"></span><span>Verifying Order...</span>`
-                          : `Confirm &amp; Pay $${escapeHtml(total.toFixed(2))}`
+                          : `Confirm &amp; Pay ${escapeHtml(formatInr(total))}`
                       }
                     </button>`
             }
@@ -343,7 +351,7 @@ export function renderCustomerBookingsPanel() {
                   </div>
                   <div style="text-align: right;">
                     <span class="status-label status-${escapeHtml(b.booking_status)}">${escapeHtml(formatBookingStatus(b.booking_status))}</span>
-                    <div class="price-text tabular-nums" style="margin-top: 4px;">$${escapeHtml(Number(b.total_amount).toFixed(2))}</div>
+                    <div class="price-text tabular-nums" style="margin-top: 4px;">${escapeHtml(formatHistoricalAmount(b.total_amount, b.currency_review_required))}</div>
                   </div>
                 </div>
 
@@ -488,13 +496,14 @@ export function renderCustomerFavouritesPanel() {
       <div class="grid-3">
         ${favourites
           .map((svc) => {
-            const img = (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+            const img = getServiceImage(svc, appState.categories);
+            const fallbackImage = getServiceFallbackImage(svc, appState.categories);
             const ratingText =
               svc.review_count > 0 ? `${svc.rating_avg.toFixed(1)} (${svc.review_count})` : 'New listing';
             return `
               <article class="service-card">
                 <div class="service-thumb">
-                  ${renderImageWithFallback(img, svc.title, svc.category_name || 'Service')}
+                  ${renderImageWithFallback(img, svc.image_alt || svc.title, svc.category_name || 'Service', fallbackImage)}
                 </div>
                 <div class="service-body">
                   <div class="meta-line">
@@ -509,7 +518,7 @@ export function renderCustomerFavouritesPanel() {
                     <span>${escapeHtml(svc.service_area || 'Local')}</span>
                   </p>
                   <div class="service-footer" style="margin-top: auto;">
-                    <span class="price-text tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
+                    <span class="price-text tabular-nums">${escapeHtml(svc.price_review_required ? 'Currency review required' : svc.pricing_type === 'quote' ? `Packages from ${formatInr(svc.price)}` : formatInr(svc.price))}</span>
                     <div style="display:flex; gap: 6px;">
                       <button type="button" class="btn btn-primary btn-sm" data-view-service="${escapeHtml(svc.id)}">View</button>
                       <button type="button" class="btn btn-secondary btn-sm" style="color: var(--color-error);" data-remove-fav="${escapeHtml(svc.id)}">Remove</button>

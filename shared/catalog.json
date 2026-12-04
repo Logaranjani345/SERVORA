@@ -1,0 +1,698 @@
+{
+  "currency": "INR",
+  "service_area": "Bengaluru, Karnataka",
+  "categories": [
+    {
+      "slug": "home-cleaning",
+      "name": "Home Cleaning",
+      "description": "Routine and deep cleaning for kitchens, bathrooms, furniture, and complete homes.",
+      "icon": "sparkles",
+      "image": "/src/assets/images/services/home-cleaning-full-home-cleaning.webp",
+      "services": [
+        {
+          "name": "Full Home Cleaning",
+          "price_inr": 1499,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/home-cleaning-full-home-cleaning.webp",
+          "image_alt": "A cleaner sweeping a floor in a bright home"
+        },
+        {
+          "name": "Deep Cleaning",
+          "price_inr": 2499,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/home-cleaning-deep-cleaning.webp",
+          "image_alt": "A cleaner removing grease from a kitchen stove"
+        },
+        {
+          "name": "Bathroom Cleaning",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/home-cleaning-bathroom-cleaning.webp",
+          "image_alt": "A housekeeper scrubbing a toilet bowl"
+        },
+        {
+          "name": "Kitchen Cleaning",
+          "price_inr": 699,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/home-cleaning-kitchen-cleaning.webp",
+          "image_alt": "A professional cleaning a kitchen stove"
+        },
+        {
+          "name": "Sofa and Carpet Cleaning",
+          "price_inr": 899,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/home-cleaning-sofa-and-carpet-cleaning.webp",
+          "image_alt": "A person cleaning a living room near a sofa"
+        }
+      ]
+    },
+    {
+      "slug": "plumbing",
+      "name": "Plumbing",
+      "description": "Repairs and installation for taps, pipes, drains, bathrooms, and water motors.",
+      "icon": "wrench",
+      "image": "/src/assets/images/services/plumbing-tap-and-faucet-repair.webp",
+      "services": [
+        {
+          "name": "Tap and Faucet Repair",
+          "price_inr": 299,
+          "duration_minutes": 45,
+          "image_url": "/src/assets/images/services/plumbing-tap-and-faucet-repair.webp",
+          "image_alt": "A technician using a spanner on a plumbing fitting"
+        },
+        {
+          "name": "Pipe Leakage Repair",
+          "price_inr": 499,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/plumbing-pipe-leakage-repair.webp",
+          "image_alt": "A close-up of a leaking water pipe"
+        },
+        {
+          "name": "Bathroom Plumbing",
+          "price_inr": 699,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/plumbing-bathroom-plumbing.webp",
+          "image_alt": "Exposed household plumbing pipes on a wall"
+        },
+        {
+          "name": "Drain Cleaning",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/plumbing-drain-cleaning.webp",
+          "image_alt": "A gloved hand scrubbing a stainless steel sink"
+        },
+        {
+          "name": "Water Motor Repair",
+          "price_inr": 599,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/plumbing-water-motor-repair.webp",
+          "image_alt": "A technician working on a water pump"
+        }
+      ]
+    },
+    {
+      "slug": "electrical-services",
+      "name": "Electrical Services",
+      "description": "Safe household electrical repairs, installations, and wiring work.",
+      "icon": "bolt",
+      "image": "/src/assets/images/services/electrical-services-fan-installation.webp",
+      "services": [
+        {
+          "name": "Fan Installation",
+          "price_inr": 349,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/electrical-services-fan-installation.webp",
+          "image_alt": "A ceiling fan mounted indoors"
+        },
+        {
+          "name": "Light Installation",
+          "price_inr": 249,
+          "duration_minutes": 45,
+          "image_url": "/src/assets/images/services/electrical-services-light-installation.webp",
+          "image_alt": "A worker installing a light fixture"
+        },
+        {
+          "name": "Wiring and Electrical Repair",
+          "price_inr": 599,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/electrical-services-wiring-and-electrical-repair.webp",
+          "image_alt": "An open electrical socket with exposed wires"
+        },
+        {
+          "name": "Switchboard Repair",
+          "price_inr": 299,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/electrical-services-switchboard-repair.webp",
+          "image_alt": "A technician servicing an electrical control panel"
+        },
+        {
+          "name": "Inverter Installation",
+          "price_inr": 799,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/electrical-services-inverter-installation.webp",
+          "image_alt": "An electrician installing a solar inverter"
+        }
+      ]
+    },
+    {
+      "slug": "appliance-repair",
+      "name": "Appliance Repair",
+      "description": "Diagnosis, maintenance, and repair for common household appliances.",
+      "icon": "cog",
+      "image": "/src/assets/images/services/appliance-repair-ac-service-and-repair.webp",
+      "services": [
+        {
+          "name": "AC Service and Repair",
+          "price_inr": 799,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/appliance-repair-ac-service-and-repair.webp",
+          "image_alt": "A technician repairing an air conditioner"
+        },
+        {
+          "name": "Washing Machine Repair",
+          "price_inr": 499,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/appliance-repair-washing-machine-repair.webp",
+          "image_alt": "A repair technician working on a household appliance"
+        },
+        {
+          "name": "Refrigerator Repair",
+          "price_inr": 499,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/appliance-repair-refrigerator-repair.webp",
+          "image_alt": "Technicians repairing a freezer unit"
+        },
+        {
+          "name": "TV Repair",
+          "price_inr": 399,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/appliance-repair-tv-repair.webp",
+          "image_alt": "A technician repairing a television circuit board"
+        },
+        {
+          "name": "Microwave Repair",
+          "price_inr": 349,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/appliance-repair-microwave-repair.webp",
+          "image_alt": "A technician repairing a microwave oven"
+        }
+      ]
+    },
+    {
+      "slug": "painting",
+      "name": "Painting",
+      "description": "Interior and exterior painting, textures, and detailed surface finishing.",
+      "icon": "brush",
+      "image": "/src/assets/images/services/painting-interior-painting.webp",
+      "services": [
+        {
+          "name": "Interior Painting",
+          "price_inr": 8999,
+          "duration_minutes": 480,
+          "image_url": "/src/assets/images/services/painting-interior-painting.webp",
+          "image_alt": "A painter rolling paint onto an interior wall"
+        },
+        {
+          "name": "Exterior Painting",
+          "price_inr": 12999,
+          "duration_minutes": 600,
+          "image_url": "/src/assets/images/services/painting-exterior-painting.webp",
+          "image_alt": "A painter working on an exterior window shutter"
+        },
+        {
+          "name": "Wall Texture Design",
+          "price_inr": 2499,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/painting-wall-texture-design.webp",
+          "image_alt": "Fresh paint being applied to an indoor wall"
+        },
+        {
+          "name": "Door and Window Painting",
+          "price_inr": 1499,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/painting-door-and-window-painting.webp",
+          "image_alt": "A worker painting a door or window"
+        }
+      ]
+    },
+    {
+      "slug": "carpentry",
+      "name": "Carpentry",
+      "description": "Furniture, doors, wardrobes, and custom woodwork for your home.",
+      "icon": "tools",
+      "image": "/src/assets/images/services/carpentry-furniture-repair.webp",
+      "services": [
+        {
+          "name": "Furniture Repair",
+          "price_inr": 499,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/carpentry-furniture-repair.webp",
+          "image_alt": "A craftsman restoring wooden furniture"
+        },
+        {
+          "name": "Door Repair",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/carpentry-door-repair.webp",
+          "image_alt": "A handyman working on doors and windows"
+        },
+        {
+          "name": "Wardrobe Installation",
+          "price_inr": 2499,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/carpentry-wardrobe-installation.webp",
+          "image_alt": "A spacious fitted wooden wardrobe with open shelves"
+        },
+        {
+          "name": "Custom Furniture Work",
+          "price_inr": 4999,
+          "duration_minutes": 480,
+          "image_url": "/src/assets/images/services/carpentry-custom-furniture-work.webp",
+          "image_alt": "A carpenter shaping wood in a workshop"
+        }
+      ]
+    },
+    {
+      "slug": "pest-control",
+      "name": "Pest Control",
+      "description": "Home pest inspection and targeted treatment for common household pests.",
+      "icon": "bug",
+      "image": "/src/assets/images/services/pest-control-general-pest-control.webp",
+      "services": [
+        {
+          "name": "General Pest Control",
+          "price_inr": 899,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/pest-control-general-pest-control.webp",
+          "image_alt": "A worker applying pesticide with a spray bottle"
+        },
+        {
+          "name": "Termite Treatment",
+          "price_inr": 2499,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/pest-control-termite-treatment.webp",
+          "image_alt": "A close-up of termites on a wooden surface"
+        },
+        {
+          "name": "Cockroach Control",
+          "price_inr": 699,
+          "duration_minutes": 75,
+          "image_url": "/src/assets/images/services/pest-control-cockroach-control.webp",
+          "image_alt": "A close-up of a cockroach"
+        },
+        {
+          "name": "Mosquito Control",
+          "price_inr": 799,
+          "duration_minutes": 75,
+          "image_url": "/src/assets/images/services/pest-control-mosquito-control.webp",
+          "image_alt": "A close-up of a mosquito"
+        }
+      ]
+    },
+    {
+      "slug": "beauty-wellness",
+      "name": "Beauty and Wellness",
+      "description": "At-home salon, styling, makeup, facial, and skincare services.",
+      "icon": "heart",
+      "image": "/src/assets/images/services/beauty-wellness-home-salon-service.webp",
+      "services": [
+        {
+          "name": "Home Salon Service",
+          "price_inr": 799,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/beauty-wellness-home-salon-service.webp",
+          "image_alt": "A professional stylist working with a salon client"
+        },
+        {
+          "name": "Haircut and Styling",
+          "price_inr": 499,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/beauty-wellness-haircut-and-styling.webp",
+          "image_alt": "A stylist cutting a customer?s hair"
+        },
+        {
+          "name": "Bridal Makeup",
+          "price_inr": 7999,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/beauty-wellness-bridal-makeup.webp",
+          "image_alt": "A makeup artist preparing a bride"
+        },
+        {
+          "name": "Facial and Skincare",
+          "price_inr": 999,
+          "duration_minutes": 75,
+          "image_url": "/src/assets/images/services/beauty-wellness-facial-and-skincare.webp",
+          "image_alt": "A beautician applying a facial treatment"
+        }
+      ]
+    },
+    {
+      "slug": "moving-services",
+      "name": "Moving and Shifting",
+      "description": "Local home moves, furniture transport, packing, and shifting assistance.",
+      "icon": "truck",
+      "image": "/src/assets/images/services/moving-services-home-shifting.webp",
+      "services": [
+        {
+          "name": "Home Shifting",
+          "price_inr": 4999,
+          "duration_minutes": 480,
+          "image_url": "/src/assets/images/services/moving-services-home-shifting.webp",
+          "image_alt": "A mover carrying a carton box in an apartment"
+        },
+        {
+          "name": "Furniture Moving",
+          "price_inr": 1499,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/moving-services-furniture-moving.webp",
+          "image_alt": "Movers carrying a sofa together"
+        },
+        {
+          "name": "Packing Services",
+          "price_inr": 1999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/moving-services-packing-services.webp",
+          "image_alt": "A person packing belongings into a carton box"
+        },
+        {
+          "name": "Local Transportation",
+          "price_inr": 999,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/moving-services-local-transportation.webp",
+          "image_alt": "A delivery truck on an urban street"
+        }
+      ]
+    },
+    {
+      "slug": "vehicle-services",
+      "name": "Vehicle Services",
+      "description": "Convenient two-wheeler and car maintenance, washing, and battery assistance.",
+      "icon": "car",
+      "image": "/src/assets/images/services/vehicle-services-two-wheeler-service.webp",
+      "services": [
+        {
+          "name": "Two-Wheeler Service",
+          "price_inr": 899,
+          "duration_minutes": 150,
+          "image_url": "/src/assets/images/services/vehicle-services-two-wheeler-service.webp",
+          "image_alt": "A mechanic inspecting a motorcycle in a workshop"
+        },
+        {
+          "name": "Car General Service",
+          "price_inr": 2499,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/vehicle-services-car-general-service.webp",
+          "image_alt": "A mechanic repairing a vehicle in a garage"
+        },
+        {
+          "name": "Car Washing",
+          "price_inr": 499,
+          "duration_minutes": 75,
+          "image_url": "/src/assets/images/services/vehicle-services-car-washing.webp",
+          "image_alt": "A car being washed at a modern car wash"
+        },
+        {
+          "name": "Battery Assistance",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/vehicle-services-battery-assistance.webp",
+          "image_alt": "A car battery connected to jumper cables"
+        }
+      ]
+    },
+    {
+      "slug": "gardening",
+      "name": "Gardening",
+      "description": "Garden upkeep, plant care, lawn cleaning, and home garden setup.",
+      "icon": "leaf",
+      "image": "/src/assets/images/services/gardening-garden-maintenance.webp",
+      "services": [
+        {
+          "name": "Garden Maintenance",
+          "price_inr": 699,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/gardening-garden-maintenance.webp",
+          "image_alt": "A gardener trimming hedges in a garden"
+        },
+        {
+          "name": "Plant Care",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/gardening-plant-care.webp",
+          "image_alt": "A person tending indoor potted plants"
+        },
+        {
+          "name": "Lawn Cleaning",
+          "price_inr": 599,
+          "duration_minutes": 75,
+          "image_url": "/src/assets/images/services/gardening-lawn-cleaning.webp",
+          "image_alt": "A person cutting grass with a lawn mower"
+        },
+        {
+          "name": "Garden Setup",
+          "price_inr": 2999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/gardening-garden-setup.webp",
+          "image_alt": "Gardening tools and a wheelbarrow in a backyard"
+        }
+      ]
+    },
+    {
+      "slug": "computer-tech-support",
+      "name": "Computer and IT Support",
+      "description": "On-site laptop, desktop, software, Wi-Fi, and network support.",
+      "icon": "laptop",
+      "image": "/src/assets/images/services/computer-tech-support-laptop-repair.webp",
+      "services": [
+        {
+          "name": "Laptop Repair",
+          "price_inr": 599,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/computer-tech-support-laptop-repair.webp",
+          "image_alt": "A technician repairing a laptop in a workshop"
+        },
+        {
+          "name": "Desktop Repair",
+          "price_inr": 499,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/computer-tech-support-desktop-repair.webp",
+          "image_alt": "A technician repairing a desktop computer"
+        },
+        {
+          "name": "Software Installation",
+          "price_inr": 399,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/computer-tech-support-software-installation.webp",
+          "image_alt": "A computer screen showing a software interface"
+        },
+        {
+          "name": "Wi-Fi and Network Setup",
+          "price_inr": 699,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/computer-tech-support-wi-fi-and-network-setup.webp",
+          "image_alt": "A technician working with network cables"
+        }
+      ]
+    },
+    {
+      "slug": "personal-consultations",
+      "name": "Tutoring",
+      "description": "One-to-one school, mathematics, programming, and online tutoring sessions.",
+      "icon": "book",
+      "image": "/src/assets/images/services/personal-consultations-school-subject-tuition.webp",
+      "services": [
+        {
+          "name": "School Subject Tuition",
+          "price_inr": 500,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/personal-consultations-school-subject-tuition.webp",
+          "image_alt": "A tutor explaining a lesson to a student"
+        },
+        {
+          "name": "Mathematics Tuition",
+          "price_inr": 600,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/personal-consultations-mathematics-tuition.webp",
+          "image_alt": "A tutor teaching a student beside a chalkboard"
+        },
+        {
+          "name": "Computer Programming Tuition",
+          "price_inr": 800,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/personal-consultations-computer-programming-tuition.webp",
+          "image_alt": "Developers working together on software programming"
+        },
+        {
+          "name": "Online Tutoring",
+          "price_inr": 400,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/personal-consultations-online-tutoring.webp",
+          "image_alt": "A student learning with an online tutor"
+        }
+      ]
+    },
+    {
+      "slug": "photography",
+      "name": "Photography",
+      "description": "Event, birthday, product, and portrait photography packages.",
+      "icon": "camera",
+      "image": "/src/assets/images/services/photography-event-photography.webp",
+      "services": [
+        {
+          "name": "Event Photography",
+          "price_inr": 9999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/photography-event-photography.webp",
+          "image_alt": "Photographers capturing moments at an event"
+        },
+        {
+          "name": "Birthday Photography",
+          "price_inr": 4999,
+          "duration_minutes": 180,
+          "image_url": "/src/assets/images/services/photography-birthday-photography.webp",
+          "image_alt": "A photographer holding a camera at an event"
+        },
+        {
+          "name": "Product Photography",
+          "price_inr": 2999,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/photography-product-photography.webp",
+          "image_alt": "A photographer setting up a product shoot in a studio"
+        },
+        {
+          "name": "Portrait Photography",
+          "price_inr": 1999,
+          "duration_minutes": 90,
+          "image_url": "/src/assets/images/services/photography-portrait-photography.webp",
+          "image_alt": "A portrait photographer holding a camera"
+        }
+      ]
+    },
+    {
+      "slug": "healthcare-services",
+      "name": "Healthcare Services",
+      "description": "Non-emergency home healthcare visits by providers whose credentials are reviewed before booking.",
+      "icon": "medical",
+      "image": "/src/assets/images/services/healthcare-services-general-physician-consultation.webp",
+      "requires_verified_healthcare_provider": true,
+      "services": [
+        {
+          "name": "General Physician Consultation",
+          "price_inr": 799,
+          "duration_minutes": 45,
+          "image_url": "/src/assets/images/services/healthcare-services-general-physician-consultation.webp",
+          "image_alt": "A doctor speaking with a patient during consultation"
+        },
+        {
+          "name": "Nurse at Home",
+          "price_inr": 999,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/healthcare-services-nurse-at-home.webp",
+          "image_alt": "A nurse checking a patient?s vital signs at home"
+        },
+        {
+          "name": "Physiotherapy at Home",
+          "price_inr": 899,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/healthcare-services-physiotherapy-at-home.webp",
+          "image_alt": "A physiotherapist examining a patient"
+        },
+        {
+          "name": "Elderly Care Assistance",
+          "price_inr": 999,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/healthcare-services-elderly-care-assistance.webp",
+          "image_alt": "A caregiver assisting an older adult"
+        },
+        {
+          "name": "Post-Surgery Care",
+          "price_inr": 1499,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/healthcare-services-post-surgery-care.webp",
+          "image_alt": "A home-care professional assisting a recovering patient"
+        },
+        {
+          "name": "Blood Sample Collection at Home",
+          "price_inr": 399,
+          "duration_minutes": 30,
+          "image_url": "/src/assets/images/services/healthcare-services-blood-sample-collection-at-home.webp",
+          "image_alt": "A healthcare professional collecting a blood sample"
+        },
+        {
+          "name": "Medical Attendant Services",
+          "price_inr": 1299,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/healthcare-services-medical-attendant-services.webp",
+          "image_alt": "A family caregiver checking a patient?s blood pressure"
+        },
+        {
+          "name": "Basic Health Checkup Booking",
+          "price_inr": 999,
+          "duration_minutes": 60,
+          "image_url": "/src/assets/images/services/healthcare-services-basic-health-checkup-booking.webp",
+          "image_alt": "A doctor examining a patient during a health checkup"
+        }
+      ]
+    },
+    {
+      "slug": "events-and-celebrations",
+      "name": "Events and Celebrations",
+      "description": "Event planning and vendor packages; final pricing depends on date, location, guest count, and requirements.",
+      "icon": "calendar",
+      "image": "/src/assets/images/services/events-and-celebrations-birthday-party-planning.webp",
+      "booking_mode": "quote",
+      "services": [
+        {
+          "name": "Birthday Party Planning",
+          "price_inr": 9999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/events-and-celebrations-birthday-party-planning.webp",
+          "image_alt": "A decorated indoor birthday party with balloons and cake"
+        },
+        {
+          "name": "Wedding Planning",
+          "price_inr": 49999,
+          "duration_minutes": 1440,
+          "image_url": "/src/assets/images/services/events-and-celebrations-wedding-planning.webp",
+          "image_alt": "An outdoor wedding ceremony arranged with floral decor"
+        },
+        {
+          "name": "Event Decoration",
+          "price_inr": 7999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/events-and-celebrations-event-decoration.webp",
+          "image_alt": "An elegant indoor event reception setup"
+        },
+        {
+          "name": "Catering Services",
+          "price_inr": 499,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/events-and-celebrations-catering-services.webp",
+          "image_alt": "Catering trays prepared for an event"
+        },
+        {
+          "name": "Photography and Videography",
+          "price_inr": 14999,
+          "duration_minutes": 360,
+          "image_url": "/src/assets/images/services/events-and-celebrations-photography-and-videography.webp",
+          "image_alt": "A videographer filming an event with a stabilizer"
+        },
+        {
+          "name": "DJ and Music Services",
+          "price_inr": 7999,
+          "duration_minutes": 240,
+          "image_url": "/src/assets/images/services/events-and-celebrations-dj-and-music-services.webp",
+          "image_alt": "A DJ performing at a lively event"
+        },
+        {
+          "name": "Corporate Event Management",
+          "price_inr": 29999,
+          "duration_minutes": 480,
+          "image_url": "/src/assets/images/services/events-and-celebrations-corporate-event-management.webp",
+          "image_alt": "A conference room set up for a professional meeting"
+        },
+        {
+          "name": "Balloon Decoration",
+          "price_inr": 2499,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/events-and-celebrations-balloon-decoration.webp",
+          "image_alt": "A birthday setup decorated with balloons and a banner"
+        },
+        {
+          "name": "Stage and Lighting Setup",
+          "price_inr": 14999,
+          "duration_minutes": 360,
+          "image_url": "/src/assets/images/services/events-and-celebrations-stage-and-lighting-setup.webp",
+          "image_alt": "An outdoor stage with a professional lighting setup"
+        },
+        {
+          "name": "Venue Booking Assistance",
+          "price_inr": 4999,
+          "duration_minutes": 120,
+          "image_url": "/src/assets/images/services/events-and-celebrations-venue-booking-assistance.webp",
+          "image_alt": "An empty event venue prepared before a celebration"
+        }
+      ]
+    }
+  ]
+}

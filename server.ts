@@ -62,6 +62,9 @@ interface MerchantRecord {
   bio: string;
   profile_image?: string;
   is_verified: boolean;
+  healthcare_credentials_verified?: boolean;
+  professional_credentials?: Array<{name: string; issuing_body: string}>;
+  catalog_category_slug?: string;
   created_at: string;
   updated_at: string;
 }
@@ -86,11 +89,16 @@ interface ServiceRecord {
   short_description: string;
   description: string;
   price: number;
+  currency?: 'INR';
+  pricing_type?: 'fixed' | 'quote';
+  price_review_required?: boolean;
   duration_minutes: number;
   service_area: string;
   availability_days: string[];
   time_slots: string[];
   images: string[];
+  image_url?: string;
+  image_alt?: string;
   rating_avg: number;
   review_count: number;
   is_active: boolean;
@@ -119,6 +127,8 @@ interface BookingRecord {
   quantity: number;
   unit_price: number;
   total_amount: number;
+  currency?: 'INR';
+  currency_review_required?: boolean;
   appointment_date: string;
   appointment_time: string;
   instructions: string;
@@ -151,6 +161,8 @@ interface PaymentRecord {
   customer_id: string;
   amount: number;
   amount_cents: number;
+  currency?: 'INR';
+  currency_review_required?: boolean;
   mode: string;
   status: string;
   created_at: string;
@@ -201,6 +213,24 @@ interface ReportRecord {
   updated_at: string;
 }
 
+interface EventEnquiryRecord {
+  _id: string;
+  customer_id: string;
+  customer_name: string;
+  merchant_id: string;
+  service_id: string;
+  service_title: string;
+  event_date: string;
+  event_location: string;
+  guest_count: number;
+  requirements: string;
+  starting_price: number;
+  currency: 'INR';
+  status: 'pending';
+  created_at: string;
+  updated_at: string;
+}
+
 interface LocalDbStore {
   users: UserRecord[];
   merchants: MerchantRecord[];
@@ -213,6 +243,7 @@ interface LocalDbStore {
   reviews: ReviewRecord[];
   notifications: NotificationRecord[];
   reports: ReportRecord[];
+  event_enquiries: EventEnquiryRecord[];
 }
 
 interface AuthPayload {
@@ -231,187 +262,181 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
 const REVOKED_TOKENS = new Set<string>();
 
-const DEFAULT_CATEGORIES = [
-  {
-    slug: 'home-cleaning',
-    name: 'Home Cleaning',
-    description: 'Deep kitchen, bathroom, move-out, and scheduled home upkeep.',
-    icon: 'sparkles',
-    is_active: true,
-  },
-  {
-    slug: 'plumbing',
-    name: 'Plumbing',
-    description: 'Leak detection, pipe fitting, fixture replacement, and drain care.',
-    icon: 'wrench',
-    is_active: true,
-  },
-  {
-    slug: 'electrical-services',
-    name: 'Electrical Services',
-    description: 'Circuit diagnostics, panel upgrades, lighting, and wiring safety.',
-    icon: 'bolt',
-    is_active: true,
-  },
-  {
-    slug: 'appliance-repair',
-    name: 'Appliance Repair',
-    description: 'Washer, refrigerator, oven, and HVAC unit diagnostics and repair.',
-    icon: 'cog',
-    is_active: true,
-  },
-  {
-    slug: 'beauty-wellness',
-    name: 'Beauty and Wellness',
-    description: 'At-home grooming, skincare, salon styling, and therapeutic massage.',
-    icon: 'heart',
-    is_active: true,
-  },
-  {
-    slug: 'painting',
-    name: 'Painting',
-    description: 'Interior wall prep, exterior coatings, and detailed trim finishes.',
-    icon: 'brush',
-    is_active: true,
-  },
-  {
-    slug: 'moving-services',
-    name: 'Moving Services',
-    description: 'Careful packing, local home relocations, and furniture transport.',
-    icon: 'truck',
-    is_active: true,
-  },
-  {
-    slug: 'computer-tech-support',
-    name: 'Computer and Technical Support',
-    description: 'Workstation setup, network troubleshooting, and hardware repair.',
-    icon: 'laptop',
-    is_active: true,
-  },
-  {
-    slug: 'personal-consultations',
-    name: 'Personal Consultations',
-    description: 'One-on-one home planning, tutoring, fitness, and advisory sessions.',
-    icon: 'chat',
-    is_active: true,
-  },
-];
+interface CatalogCategory {
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  image: string;
+  services: CatalogService[];
+}
 
-const INITIAL_CATALOG_MERCHANTS = [
-  {
-    business_name: 'ClearSpace Home Care',
-    primary_category: 'Home Cleaning',
-    service_area: 'Austin North & Central',
-    bio: 'Checklist-driven residential cleaning teams using eco-safe products.',
-    profile_image: '/src/assets/images/service_home_cleaning_1796378301143.jpg',
-    is_verified: true,
-    services: [
-      {
-        title: 'Deep Kitchen & Living Space Clean',
-        category_slug: 'home-cleaning',
-        category_name: 'Home Cleaning',
-        short_description: 'Thorough sanitization of countertops, appliances, floors, and bathrooms.',
-        description:
-          'Complete residential deep clean covering kitchen degreasing, bath descaling, baseboard wiping, and floor vacuuming/mopping with non-toxic supplies.',
-        price: 75,
-        duration_minutes: 120,
-        service_area: 'Austin North & Central',
-        availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        time_slots: ['09:00', '11:30', '14:00', '16:30'],
-        images: ['/src/assets/images/service_home_cleaning_1796378301143.jpg'],
-        rating_avg: 4.9,
-        review_count: 28,
-      },
-    ],
-  },
-  {
-    business_name: 'VoltCraft Residential',
-    primary_category: 'Electrical Services',
-    service_area: 'Central Metro & Southside',
-    bio: 'Licensed residential electricians specializing in diagnostics and safe installations.',
-    profile_image: '/src/assets/images/service_electrical_repair_1796378301249.jpg',
-    is_verified: true,
-    services: [
-      {
-        title: 'Home Circuit & Panel Safety Inspection',
-        category_slug: 'electrical-services',
-        category_name: 'Electrical Services',
-        short_description: 'Multimeter load testing, breaker checks, and GFCI outlet verification.',
-        description:
-          'Full diagnostic inspection of residential electrical panels, tripping breakers, and outlet grounding performed by a licensed technician.',
-        price: 90,
-        duration_minutes: 90,
-        service_area: 'Central Metro & Southside',
-        availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-        time_slots: ['08:30', '10:30', '13:30', '15:30'],
-        images: ['/src/assets/images/service_electrical_repair_1796378301249.jpg'],
-        rating_avg: 4.8,
-        review_count: 19,
-      },
-    ],
-  },
-  {
-    business_name: 'Linen & Still Studio',
-    primary_category: 'Beauty and Wellness',
-    service_area: 'Westbrook & Downtown',
-    bio: 'Calm in-home skincare, facial treatments, and restorative grooming sessions.',
-    profile_image: '/src/assets/images/service_beauty_wellness_1796378301373.jpg',
-    is_verified: true,
-    services: [
-      {
-        title: 'Restorative At-Home Facial & Scalp Care',
-        category_slug: 'beauty-wellness',
-        category_name: 'Beauty and Wellness',
-        short_description: 'Botanical skincare ritual brought directly to your home with fresh linens.',
-        description:
-          '60-minute customized facial cleansing, botanical hydration mask, and stress-relief massage performed in your home.',
-        price: 80,
-        duration_minutes: 60,
-        service_area: 'Westbrook & Downtown',
-        availability_days: ['Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-        time_slots: ['10:00', '12:00', '15:00', '17:30'],
-        images: ['/src/assets/images/service_beauty_wellness_1796378301373.jpg'],
-        rating_avg: 4.9,
-        review_count: 34,
-      },
-    ],
-  },
-];
+interface CatalogService {
+  name: string;
+  price_inr: number;
+  duration_minutes: number;
+  image_url: string;
+  image_alt: string;
+}
+
+const SERVICE_CATALOG = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), 'shared/catalog.json'), 'utf8'),
+) as {currency: 'INR'; service_area: string; categories: CatalogCategory[]};
+const DEFAULT_CATEGORIES = SERVICE_CATALOG.categories.map((category) => ({
+  slug: category.slug,
+  name: category.name,
+  description: category.description,
+  icon: category.icon,
+  is_active: true,
+}));
 
 let mongoClient: MongoClient | null = null;
 let mongoDb: Db | null = null;
 let mongoError: string | null = null;
 
+function catalogDescription(category: CatalogCategory, title: string): string {
+  if (category.slug === 'healthcare-services') {
+    return `${title} is a non-emergency, at-home healthcare service. Provider qualifications must be verified by SERVORA before appointment requests are accepted. This listing is not for emergency care.`;
+  }
+  if (category.slug === 'events-and-celebrations') {
+    return `${title} package in ${SERVICE_CATALOG.service_area}. The displayed amount is an indicative starting price; request a quote with your event date, location, guest count, and requirements for final pricing.`;
+  }
+  return `${category.description} This ${title.toLowerCase()} package is offered in ${SERVICE_CATALOG.service_area}. Confirm the service scope and any material costs with the provider before work begins.`;
+}
+
+function catalogServiceFields(category: CatalogCategory, service: CatalogService) {
+  const {name: title, price_inr: price, duration_minutes: duration} = service;
+  return {
+    title,
+    category_slug: category.slug,
+    category_name: category.name,
+    short_description: `${title} from local professionals in ${SERVICE_CATALOG.service_area}.`,
+    description: catalogDescription(category, title),
+    price,
+    currency: 'INR' as const,
+    pricing_type: category.slug === 'events-and-celebrations' ? ('quote' as const) : ('fixed' as const),
+    price_review_required: false,
+    duration_minutes: duration,
+    service_area: SERVICE_CATALOG.service_area,
+    availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    time_slots: ['09:00', '11:00', '14:00', '16:00'],
+    image_url: service.image_url,
+    image_alt: service.image_alt,
+    images: [service.image_url],
+    rating_avg: 0,
+    review_count: 0,
+    is_active: true,
+  };
+}
+
+const LEGACY_DEMO_SERVICE_TARGETS: Record<string, {category_slug: string; title: string}> = {
+  'Deep Kitchen & Living Space Clean': {category_slug: 'home-cleaning', title: 'Deep Cleaning'},
+  'Home Circuit & Panel Safety Inspection': {category_slug: 'electrical-services', title: 'Wiring and Electrical Repair'},
+  'Restorative At-Home Facial & Scalp Care': {category_slug: 'beauty-wellness', title: 'Facial and Skincare'},
+};
+
 async function seedMongoMarketplace(db: Db): Promise<void> {
   const now = new Date().toISOString();
-  const catCount = await db.collection('categories').countDocuments({}, {limit: 1});
-  if (catCount === 0) {
-    for (const cat of DEFAULT_CATEGORIES) {
-      await db
-        .collection('categories')
-        .updateOne({slug: cat.slug}, {$setOnInsert: {...cat, created_at: now, updated_at: now}}, {upsert: true});
+  for (const category of DEFAULT_CATEGORIES) {
+    await db.collection('categories').updateOne(
+      {slug: category.slug},
+      {
+        $set: {name: category.name, description: category.description, icon: category.icon, updated_at: now},
+        $setOnInsert: {is_active: true, created_at: now},
+      },
+      {upsert: true},
+    );
+  }
+
+  const oldMerchants = await db.collection('merchants').find({user_id: null}).toArray();
+  const merchantById = new Map(oldMerchants.map((merchant) => [String(merchant._id), merchant]));
+  const oldServices = await db.collection('services').find().toArray();
+  for (const service of oldServices) {
+    const target = LEGACY_DEMO_SERVICE_TARGETS[String(service.title || '')];
+    const merchant = merchantById.get(String(service.merchant_id));
+    if (target && merchant && !merchant.user_id) {
+      const category = SERVICE_CATALOG.categories.find((item) => item.slug === target.category_slug);
+      const catalogueItem = category?.services.find((item) => item.name === target.title);
+      if (category && catalogueItem) {
+        await db.collection('services').updateOne(
+          {_id: service._id},
+          {$set: {...catalogServiceFields(category, catalogueItem), title: target.title, updated_at: now}},
+        );
+        await db.collection('merchants').updateOne(
+          {_id: merchant._id},
+          {$set: {catalog_category_slug: category.slug, service_area: SERVICE_CATALOG.service_area, updated_at: now}},
+        );
+        continue;
+      }
+    }
+    if (service.currency !== 'INR' && service.price_review_required !== true) {
+      await db.collection('services').updateOne({_id: service._id}, {$set: {price_review_required: true}});
     }
   }
-  const svcCount = await db.collection('services').countDocuments({}, {limit: 1});
-  const merchCount = await db.collection('merchants').countDocuments({}, {limit: 1});
-  if (svcCount === 0 && merchCount === 0) {
-    for (const entry of INITIAL_CATALOG_MERCHANTS) {
-      const {services, ...merchantFields} = entry;
-      const mRes = await db.collection('merchants').insertOne({
-        ...merchantFields,
+  await db.collection('bookings').updateMany(
+    {currency: {$ne: 'INR'}, currency_review_required: {$ne: true}},
+    {$set: {currency_review_required: true}},
+  );
+  await db.collection('payments').updateMany(
+    {currency: {$ne: 'INR'}, currency_review_required: {$ne: true}},
+    {$set: {currency_review_required: true}},
+  );
+
+  const merchantsByCategory = new Map<string, Record<string, unknown>>();
+  const merchants = await db.collection('merchants').find({user_id: null}).toArray();
+  for (const merchant of merchants) {
+    const slug = String(merchant.catalog_category_slug || '');
+    if (slug) merchantsByCategory.set(slug, merchant);
+  }
+  const allServices = await db.collection('services').find({}, {projection: {category_slug: 1, title: 1}}).toArray();
+  const serviceKeys = new Set(allServices.map((service) => `${service.category_slug}:${service.title}`));
+  for (const category of SERVICE_CATALOG.categories) {
+    let merchant = merchantsByCategory.get(category.slug);
+    if (!merchant) {
+      const merchantResult = await db.collection('merchants').insertOne({
         user_id: null,
+        business_name: `Sample ${category.name} Provider`,
+        primary_category: category.name,
+        service_area: SERVICE_CATALOG.service_area,
+        bio: `Sample marketplace listing for ${category.name.toLowerCase()} in ${SERVICE_CATALOG.service_area}.`,
+        profile_image: category.image,
+        is_verified: false,
+        healthcare_credentials_verified: false,
+        catalog_category_slug: category.slug,
         created_at: now,
         updated_at: now,
       });
-      for (const svc of services) {
-        await db.collection('services').insertOne({
-          ...svc,
-          merchant_id: mRes.insertedId,
-          is_active: true,
-          created_at: now,
-          updated_at: now,
-        });
+      merchant = {_id: merchantResult.insertedId};
+      merchantsByCategory.set(category.slug, merchant);
+    }
+    for (const item of category.services) {
+      const serviceKey = `${category.slug}:${item.name}`;
+      const existingDemoService = await db.collection('services').findOne({
+        merchant_id: merchant._id,
+        category_slug: category.slug,
+        title: item.name,
+      });
+      if (existingDemoService) {
+        if (
+          existingDemoService.image_url !== item.image_url ||
+          !Array.isArray(existingDemoService.images) ||
+          existingDemoService.images[0] !== item.image_url
+        ) {
+          await db.collection('services').updateOne(
+            {_id: existingDemoService._id},
+            {$set: {image_url: item.image_url, image_alt: item.image_alt, images: [item.image_url], updated_at: now}},
+          );
+        }
+        continue;
       }
+      if (serviceKeys.has(serviceKey)) continue;
+      await db.collection('services').insertOne({
+        ...catalogServiceFields(category, item),
+        merchant_id: merchant._id,
+        created_at: now,
+        updated_at: now,
+      });
+      serviceKeys.add(serviceKey);
     }
   }
 }
@@ -445,6 +470,8 @@ async function initMongo(): Promise<void> {
     await mongoDb.collection('reviews').createIndex({service_id: 1});
     await mongoDb.collection('notifications').createIndex({user_id: 1, created_at: -1});
     await mongoDb.collection('reports').createIndex({status: 1});
+    await mongoDb.collection('event_enquiries').createIndex({merchant_id: 1, created_at: -1});
+    await mongoDb.collection('event_enquiries').createIndex({customer_id: 1, created_at: -1});
     await seedMongoMarketplace(mongoDb);
     mongoError = null;
   } catch (err) {
@@ -457,38 +484,127 @@ async function initMongo(): Promise<void> {
 function seedLocalStoreDefaults(store: LocalDbStore): LocalDbStore {
   const now = new Date().toISOString();
   let changed = false;
-  if (store.categories.length === 0) {
-    store.categories = DEFAULT_CATEGORIES.map((c) => ({
-      _id: crypto.randomUUID(),
-      ...c,
-      created_at: now,
-      updated_at: now,
-    }));
-    changed = true;
+  for (const category of DEFAULT_CATEGORIES) {
+    const existing = store.categories.find((item) => item.slug === category.slug);
+    if (!existing) {
+      store.categories.push({_id: crypto.randomUUID(), ...category, created_at: now, updated_at: now});
+      changed = true;
+    } else if (
+      existing.name !== category.name ||
+      existing.description !== category.description ||
+      existing.icon !== category.icon
+    ) {
+      Object.assign(existing, {
+        name: category.name,
+        description: category.description,
+        icon: category.icon,
+        updated_at: now,
+      });
+      changed = true;
+    }
   }
-  if (store.services.length === 0 && store.merchants.length === 0) {
-    for (const entry of INITIAL_CATALOG_MERCHANTS) {
-      const {services, ...merchantFields} = entry;
-      const mId = crypto.randomUUID();
-      store.merchants.push({
-        _id: mId,
+
+  for (const service of store.services) {
+    const target = LEGACY_DEMO_SERVICE_TARGETS[service.title];
+    const merchant = store.merchants.find((item) => item._id === service.merchant_id);
+    if (target && merchant && !merchant.user_id) {
+      const category = SERVICE_CATALOG.categories.find((item) => item.slug === target.category_slug);
+      const catalogueItem = category?.services.find((item) => item.name === target.title);
+      if (category && catalogueItem) {
+        Object.assign(service, {
+          ...catalogServiceFields(category, catalogueItem),
+          title: target.title,
+          updated_at: now,
+        });
+        merchant.catalog_category_slug = category.slug;
+        merchant.service_area = SERVICE_CATALOG.service_area;
+        merchant.updated_at = now;
+        changed = true;
+        continue;
+      }
+    }
+    if (service.currency !== 'INR' && !service.price_review_required) {
+      service.price_review_required = true;
+      changed = true;
+    }
+  }
+
+  for (const booking of store.bookings) {
+    if (booking.currency !== 'INR' && !booking.currency_review_required) {
+      booking.currency_review_required = true;
+      changed = true;
+    }
+  }
+  for (const payment of store.payments) {
+    if (payment.currency !== 'INR' && !payment.currency_review_required) {
+      payment.currency_review_required = true;
+      changed = true;
+    }
+  }
+
+  const demoMerchants = new Map(
+    store.merchants
+      .filter((merchant) => !merchant.user_id && merchant.catalog_category_slug)
+      .map((merchant) => [String(merchant.catalog_category_slug), merchant]),
+  );
+  const catalogServiceKeys = new Set(store.services.map((service) => `${service.category_slug}:${service.title}`));
+  for (const category of SERVICE_CATALOG.categories) {
+    let merchant = demoMerchants.get(category.slug);
+    const missingItems = category.services.filter((item) => !catalogServiceKeys.has(`${category.slug}:${item.name}`));
+    if (!merchant && missingItems.length) {
+      merchant = {
+        _id: crypto.randomUUID(),
         user_id: null,
-        ...merchantFields,
+        business_name: `Sample ${category.name} Provider`,
+        primary_category: category.name,
+        service_area: SERVICE_CATALOG.service_area,
+        bio: `Sample marketplace listing for ${category.name.toLowerCase()} in ${SERVICE_CATALOG.service_area}.`,
+        profile_image: category.image,
+        is_verified: false,
+        healthcare_credentials_verified: false,
+        catalog_category_slug: category.slug,
+        created_at: now,
+        updated_at: now,
+      };
+      store.merchants.push(merchant);
+      demoMerchants.set(category.slug, merchant);
+      changed = true;
+    }
+    if (!merchant) continue;
+    for (const item of category.services) {
+      const serviceKey = `${category.slug}:${item.name}`;
+      const existingDemoService = store.services.find(
+        (service) =>
+          service.merchant_id === merchant._id &&
+          service.category_slug === category.slug &&
+          service.title === item.name,
+      );
+      if (existingDemoService) {
+        if (
+          existingDemoService.image_url !== item.image_url ||
+          existingDemoService.images?.[0] !== item.image_url
+        ) {
+          Object.assign(existingDemoService, {
+            image_url: item.image_url,
+            image_alt: item.image_alt,
+            images: [item.image_url],
+            updated_at: now,
+          });
+          changed = true;
+        }
+        continue;
+      }
+      if (catalogServiceKeys.has(serviceKey)) continue;
+      store.services.push({
+        _id: crypto.randomUUID(),
+        merchant_id: merchant._id,
+        ...catalogServiceFields(category, item),
         created_at: now,
         updated_at: now,
       });
-      for (const svc of services) {
-        store.services.push({
-          _id: crypto.randomUUID(),
-          merchant_id: mId,
-          ...svc,
-          is_active: true,
-          created_at: now,
-          updated_at: now,
-        });
-      }
+      catalogServiceKeys.add(serviceKey);
+      changed = true;
     }
-    changed = true;
   }
   if (changed) {
     writeLocalDb(store);
@@ -509,6 +625,7 @@ function readLocalDb(): LocalDbStore {
     reviews: [],
     notifications: [],
     reports: [],
+    event_enquiries: [],
   };
   if (fs.existsSync(LOCAL_DB_PATH)) {
     try {
@@ -526,6 +643,7 @@ function readLocalDb(): LocalDbStore {
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
         notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
         reports: Array.isArray(parsed.reports) ? parsed.reports : [],
+        event_enquiries: Array.isArray(parsed.event_enquiries) ? parsed.event_enquiries : [],
       };
     } catch {
       store = {
@@ -540,6 +658,7 @@ function readLocalDb(): LocalDbStore {
         reviews: [],
         notifications: [],
         reports: [],
+        event_enquiries: [],
       };
     }
   }
@@ -565,7 +684,7 @@ function normalizeEmail(value: unknown): string {
 function weekdayForIsoDate(dateStr: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
   const dt = new Date(`${dateStr}T00:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return null;
+  if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== dateStr) return null;
   return WEEKDAY_FROM_GETDAY[dt.getUTCDay()] || null;
 }
 
@@ -661,6 +780,8 @@ function sanitizeBooking(doc: Record<string, unknown>, includeCustomerPhone: boo
     quantity: Number(doc.quantity || 1),
     unit_price: Number(doc.unit_price || 0),
     total_amount: Number(doc.total_amount || 0),
+    currency: doc.currency === 'INR' ? 'INR' : '',
+    currency_review_required: doc.currency_review_required === true,
     appointment_date: String(doc.appointment_date || ''),
     appointment_time: String(doc.appointment_time || ''),
     instructions: String(doc.instructions || ''),
@@ -861,11 +982,28 @@ function sanitizeUser(
   return out;
 }
 
+function getServiceEligibilityError(
+  service: Record<string, unknown>,
+  merchant: Record<string, unknown> | null,
+): string | null {
+  if (service.price_review_required === true || service.currency !== 'INR') {
+    return 'This legacy service price must be confirmed in INR by its merchant before booking.';
+  }
+  if (service.pricing_type === 'quote' || service.category_slug === 'events-and-celebrations') {
+    return 'This event listing requires a quote enquiry and cannot be paid for through standard checkout.';
+  }
+  if (service.category_slug === 'healthcare-services' && merchant?.healthcare_credentials_verified !== true) {
+    return 'Healthcare appointment requests are unavailable until provider qualifications are verified by SERVORA.';
+  }
+  return null;
+}
+
 function sanitizeService(
   svc: Record<string, unknown>,
   merchant: Record<string, unknown> | null,
   category: Record<string, unknown> | null,
 ) {
+  const images = Array.isArray(svc.images) ? svc.images : [];
   return {
     id: String(svc._id),
     merchant_id: String(svc.merchant_id || ''),
@@ -875,11 +1013,16 @@ function sanitizeService(
     short_description: String(svc.short_description || ''),
     description: String(svc.description || ''),
     price: Number(svc.price || 0),
+    currency: svc.currency === 'INR' ? 'INR' : '',
+    pricing_type: svc.pricing_type === 'quote' ? 'quote' : 'fixed',
+    price_review_required: svc.price_review_required === true,
     duration_minutes: Number(svc.duration_minutes || 60),
     service_area: String(svc.service_area || ''),
     availability_days: Array.isArray(svc.availability_days) ? svc.availability_days : [],
     time_slots: Array.isArray(svc.time_slots) ? svc.time_slots : [],
-    images: Array.isArray(svc.images) ? svc.images : [],
+    images,
+    image_url: String(svc.image_url || images[0] || ''),
+    image_alt: String(svc.image_alt || svc.title || 'Service'),
     rating_avg: Number(svc.rating_avg || 0),
     review_count: Number(svc.review_count || 0),
     is_active: svc.is_active !== false,
@@ -894,6 +1037,12 @@ function sanitizeService(
           bio: String(merchant.bio || ''),
           profile_image: String(merchant.profile_image || ''),
           is_verified: Boolean(merchant.is_verified),
+          healthcare_credentials_verified: Boolean(merchant.healthcare_credentials_verified),
+          professional_credentials:
+            merchant.healthcare_credentials_verified === true &&
+            Array.isArray(merchant.professional_credentials)
+              ? merchant.professional_credentials
+              : [],
         }
       : null,
   };
@@ -933,11 +1082,29 @@ function validateServiceInput(
   }
 
   if (!partial || 'price' in data) {
+    if (
+      typeof data.price === 'boolean' ||
+      data.price === null ||
+      data.price === undefined ||
+      (typeof data.price === 'string' && data.price.trim() === '')
+    ) {
+      return {error: 'Price must be a valid positive INR amount.'};
+    }
     const price = Number(data.price);
-    if (!Number.isFinite(price) || price <= 0 || price > 100000) {
-      return {error: 'Price must be between 1 and 100,000.'};
+    if (!Number.isFinite(price) || price <= 0 || price > 1000000) {
+      return {error: 'Price must be between 1 and 1,000,000 INR.'};
     }
     cleaned.price = Math.round(price * 100) / 100;
+    cleaned.currency = 'INR';
+    cleaned.price_review_required = false;
+  }
+
+  if (!partial || 'pricing_type' in data) {
+    const pricingType = data.pricing_type === undefined ? 'fixed' : cleanText(data.pricing_type, 20);
+    if (pricingType !== 'fixed' && pricingType !== 'quote') {
+      return {error: 'Pricing type must be fixed or quote.'};
+    }
+    cleaned.pricing_type = pricingType;
   }
 
   if (!partial || 'duration_minutes' in data) {
@@ -984,6 +1151,8 @@ function validateServiceInput(
       .filter((u) => u.startsWith('/uploads/') || u.startsWith('/src/assets/images/'))
       .slice(0, 5);
     cleaned.images = safeImages;
+    cleaned.image_url = safeImages[0] || '';
+    cleaned.image_alt = cleanText(cleaned.title || data.title, 180) || 'Service';
   }
 
   if ('is_active' in data) {
@@ -1966,6 +2135,76 @@ async function startServer() {
     });
   });
 
+  app.patch(
+    '/api/admin/merchants/:id/healthcare-credentials',
+    requireRole('admin'),
+    async (req: AuthedRequest, res: Response) => {
+      const merchantId = String(req.params.id || '');
+      const verified = req.body?.verified === true;
+      const credentials = req.body?.professional_credentials;
+      let sanitizedCredentials: Array<{name: string; issuing_body: string}> = [];
+      if (verified) {
+        if (!Array.isArray(credentials) || credentials.length === 0 || credentials.length > 10) {
+          res.status(400).json({error: 'At least one professional credential is required for verification.'});
+          return;
+        }
+        sanitizedCredentials = [];
+        for (const credential of credentials) {
+          if (!credential || typeof credential !== 'object') {
+            res.status(400).json({error: 'Each credential must include a name and issuing body.'});
+            return;
+          }
+          const item = credential as Record<string, unknown>;
+          const name = cleanText(item.name, 120);
+          const issuing_body = cleanText(item.issuing_body, 160);
+          if (name.length < 2 || issuing_body.length < 2) {
+            res.status(400).json({error: 'Credential name and issuing body must each be at least 2 characters.'});
+            return;
+          }
+          sanitizedCredentials.push({name, issuing_body});
+        }
+      } else if (req.body?.verified !== false) {
+        res.status(400).json({error: 'Set verified to true or false.'});
+        return;
+      }
+
+      const updateFields = {
+        healthcare_credentials_verified: verified,
+        professional_credentials: verified ? sanitizedCredentials : [],
+        healthcare_credentials_verified_at: verified ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      if (mongoDb) {
+        let merchantOid: ObjectId;
+        try {
+          merchantOid = new ObjectId(merchantId);
+        } catch {
+          res.status(400).json({error: 'Invalid merchant identifier.'});
+          return;
+        }
+        const result = await mongoDb.collection('merchants').updateOne({_id: merchantOid}, {$set: updateFields});
+        if (!result.matchedCount) {
+          res.status(404).json({error: 'Merchant profile not found.'});
+          return;
+        }
+      } else {
+        const store = readLocalDb();
+        const merchant = store.merchants.find((item) => item._id === merchantId);
+        if (!merchant) {
+          res.status(404).json({error: 'Merchant profile not found.'});
+          return;
+        }
+        Object.assign(merchant, updateFields);
+        writeLocalDb(store);
+      }
+      res.json({
+        message: verified
+          ? 'Healthcare credentials verified by an administrator.'
+          : 'Healthcare credential verification has been revoked.',
+      });
+    },
+  );
+
   app.patch('/api/admin/services/:id/status', requireRole('admin'), async (req: AuthedRequest, res: Response) => {
     const id = String(req.params.id || '');
     const body = (req.body || {}) as Record<string, unknown>;
@@ -2146,7 +2385,10 @@ async function startServer() {
 
     if (mongoDb) {
       const mDocs = await mongoDb.collection('merchants').find().sort({created_at: -1}).toArray();
-      const sDocs = await mongoDb.collection('services').find({is_active: true}).toArray();
+      const sDocs = await mongoDb
+        .collection('services')
+        .find({is_active: true, price_review_required: {$ne: true}})
+        .toArray();
       const merchants = mDocs
         .filter((m) => {
           if (category && category !== 'all' && !String(m.primary_category || '').toLowerCase().includes(category)) {
@@ -2197,7 +2439,7 @@ async function startServer() {
         return true;
       })
       .map((m) => {
-        const own = store.services.filter((s) => s.merchant_id === m._id && s.is_active);
+        const own = store.services.filter((s) => s.merchant_id === m._id && s.is_active && !s.price_review_required);
         const ratings = own.map((s) => s.rating_avg).filter((r) => r > 0);
         const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
         return {
@@ -2232,7 +2474,10 @@ async function startServer() {
       }
       const cats = await mongoDb.collection('categories').find().toArray();
       const catMap = new Map(cats.map((c) => [String(c.slug), c]));
-      const svcs = await mongoDb.collection('services').find({merchant_id: mOid, is_active: true}).toArray();
+      const svcs = await mongoDb
+        .collection('services')
+        .find({merchant_id: mOid, is_active: true, price_review_required: {$ne: true}})
+        .toArray();
       const services = svcs.map((s) => sanitizeService(s as never, m as never, (catMap.get(String(s.category_slug)) || null) as never));
       const ratings = services.map((s) => s.rating_avg).filter((r) => r > 0);
       const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
@@ -2261,7 +2506,7 @@ async function startServer() {
     }
     const catMap = new Map(store.categories.map((c) => [c.slug, c]));
     const services = store.services
-      .filter((s) => s.merchant_id === m._id && s.is_active)
+      .filter((s) => s.merchant_id === m._id && s.is_active && !s.price_review_required)
       .map((s) => sanitizeService(s as never, m as never, (catMap.get(s.category_slug) || null) as never));
     const ratings = services.map((s) => s.rating_avg).filter((r) => r > 0);
     const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
@@ -2340,7 +2585,7 @@ async function startServer() {
 
     if (mongoDb) {
       const [sDocs, mDocs, cDocs] = await Promise.all([
-        mongoDb.collection('services').find({is_active: true}).toArray(),
+        mongoDb.collection('services').find({is_active: true, price_review_required: {$ne: true}}).toArray(),
         mongoDb.collection('merchants').find().toArray(),
         mongoDb.collection('categories').find().toArray(),
       ]);
@@ -2349,7 +2594,7 @@ async function startServer() {
       catMap = new Map(cDocs.map((c) => [String(c.slug), c as never]));
     } else {
       const store = readLocalDb();
-      rawServices = store.services.filter((s) => s.is_active) as never;
+      rawServices = store.services.filter((s) => s.is_active && !s.price_review_required) as never;
       merchantMap = new Map(store.merchants.map((m) => [m._id, m as never]));
       catMap = new Map(store.categories.map((c) => [c.slug, c as never]));
     }
@@ -2442,7 +2687,7 @@ async function startServer() {
         return;
       }
       const svc = await mongoDb.collection('services').findOne({_id: svcOid});
-      if (!svc) {
+      if (!svc || svc.price_review_required === true) {
         res.status(404).json({error: 'Service not found.'});
         return;
       }
@@ -2460,7 +2705,7 @@ async function startServer() {
 
     const store = readLocalDb();
     const svc = store.services.find((s) => s._id === id);
-    if (!svc) {
+    if (!svc || svc.price_review_required) {
       res.status(404).json({error: 'Service not found.'});
       return;
     }
@@ -2481,6 +2726,13 @@ async function startServer() {
     const {cleaned, error} = validateServiceInput(req.body as Record<string, unknown>, false);
     if (error || !cleaned) {
       res.status(400).json({error: error || 'Invalid service payload.'});
+      return;
+    }
+    if (
+      (String(cleaned.category_slug) === 'events-and-celebrations') !==
+      (String(cleaned.pricing_type) === 'quote')
+    ) {
+      res.status(400).json({error: 'Event services must use quote pricing; other categories must use fixed pricing.'});
       return;
     }
     const now = new Date().toISOString();
@@ -2536,11 +2788,16 @@ async function startServer() {
       short_description: String(cleaned.short_description),
       description: String(cleaned.description),
       price: Number(cleaned.price),
+      currency: 'INR',
+      pricing_type: cleaned.pricing_type === 'quote' ? 'quote' : 'fixed',
+      price_review_required: false,
       duration_minutes: Number(cleaned.duration_minutes),
       service_area: String(cleaned.service_area),
       availability_days: cleaned.availability_days as string[],
       time_slots: cleaned.time_slots as string[],
       images: cleaned.images as string[],
+      image_url: cleaned.image_url as string,
+      image_alt: cleaned.image_alt as string,
       rating_avg: 0,
       review_count: 0,
       is_active: Boolean(cleaned.is_active),
@@ -2586,6 +2843,16 @@ async function startServer() {
         res.status(403).json({error: 'You can only update your own services.'});
         return;
       }
+      if (existing.price_review_required === true && typeof cleaned.price !== 'number') {
+        res.status(400).json({error: 'Confirm this legacy service price in INR before making it active.'});
+        return;
+      }
+      const nextCategorySlug = String(cleaned.category_slug || existing.category_slug || '');
+      const nextPricingType = String(cleaned.pricing_type || existing.pricing_type || 'fixed');
+      if ((nextCategorySlug === 'events-and-celebrations') !== (nextPricingType === 'quote')) {
+        res.status(400).json({error: 'Event services must use quote pricing; other categories must use fixed pricing.'});
+        return;
+      }
       if (typeof cleaned.category_slug === 'string') {
         const cat = await mongoDb.collection('categories').findOne({slug: cleaned.category_slug, is_active: true});
         if (!cat) {
@@ -2617,6 +2884,16 @@ async function startServer() {
     }
     if (svc.merchant_id !== merchant._id) {
       res.status(403).json({error: 'You can only update your own services.'});
+      return;
+    }
+    if (svc.price_review_required && typeof cleaned.price !== 'number') {
+      res.status(400).json({error: 'Confirm this legacy service price in INR before making it active.'});
+      return;
+    }
+    const nextCategorySlug = String(cleaned.category_slug || svc.category_slug || '');
+    const nextPricingType = String(cleaned.pricing_type || svc.pricing_type || 'fixed');
+    if ((nextCategorySlug === 'events-and-celebrations') !== (nextPricingType === 'quote')) {
+      res.status(400).json({error: 'Event services must use quote pricing; other categories must use fixed pricing.'});
       return;
     }
     if (typeof cleaned.category_slug === 'string') {
@@ -2767,6 +3044,150 @@ async function startServer() {
     });
   });
 
+  app.post('/api/event-enquiries', requireRole('customer'), async (req: AuthedRequest, res: Response) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const serviceId = cleanText(body.service_id, 60);
+    const eventDate = cleanText(body.event_date, 10);
+    const eventLocation = cleanText(body.event_location, 240);
+    const rawGuestCount = body.guest_count;
+    const guestCount =
+      typeof rawGuestCount === 'number' || (typeof rawGuestCount === 'string' && /^\d+$/.test(rawGuestCount))
+        ? Number(rawGuestCount)
+        : NaN;
+    const requirements = cleanText(body.requirements, 1200);
+    const today = new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || eventDate < today || !weekdayForIsoDate(eventDate)) {
+      res.status(400).json({error: 'Choose a valid future event date.'});
+      return;
+    }
+    if (eventLocation.length < 5) {
+      res.status(400).json({error: 'Enter the event location with at least 5 characters.'});
+      return;
+    }
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 10000) {
+      res.status(400).json({error: 'Expected guest count must be between 1 and 10,000.'});
+      return;
+    }
+    const now = new Date().toISOString();
+    if (mongoDb) {
+      let serviceOid: ObjectId;
+      try {
+        serviceOid = new ObjectId(serviceId);
+      } catch {
+        res.status(400).json({error: 'Invalid event service identifier.'});
+        return;
+      }
+      const service = await mongoDb.collection('services').findOne({_id: serviceOid, is_active: true});
+      if (
+        !service ||
+        service.category_slug !== 'events-and-celebrations' ||
+        service.pricing_type !== 'quote' ||
+        service.currency !== 'INR' ||
+        service.price_review_required === true
+      ) {
+        res.status(400).json({error: 'This listing is not available for event quote enquiries.'});
+        return;
+      }
+      const [customer, merchant] = await Promise.all([
+        mongoDb.collection('users').findOne({_id: new ObjectId(req.auth!.sub)}),
+        mongoDb.collection('merchants').findOne({_id: service.merchant_id}),
+      ]);
+      if (!customer || !merchant) {
+        res.status(404).json({error: 'Customer or service provider profile not found.'});
+        return;
+      }
+      const enquiry = {
+        customer_id: customer._id,
+        customer_name: String(customer.full_name || ''),
+        merchant_id: merchant._id,
+        service_id: service._id,
+        service_title: String(service.title || ''),
+        event_date: eventDate,
+        event_location: eventLocation,
+        guest_count: guestCount,
+        requirements,
+        starting_price: Number(service.price),
+        currency: 'INR',
+        status: 'pending',
+        created_at: now,
+        updated_at: now,
+      };
+      const inserted = await mongoDb.collection('event_enquiries').insertOne(enquiry);
+      if (merchant.user_id) {
+        await mongoDb.collection('notifications').insertOne({
+          user_id: merchant.user_id,
+          title: 'New Event Quote Enquiry',
+          message: `${enquiry.service_title}: ${eventDate}, ${guestCount} guests, ${eventLocation}.`,
+          type: 'event-enquiry',
+          related_booking_id: '',
+          is_read: false,
+          created_at: now,
+        });
+      }
+      res.status(201).json({
+        event_enquiry_id: String(inserted.insertedId),
+        message: 'Your quote enquiry was sent to the service provider. No payment has been taken.',
+      });
+      return;
+    }
+
+    const store = readLocalDb();
+    const service = store.services.find(
+      (item) =>
+        item._id === serviceId &&
+        item.is_active &&
+        item.category_slug === 'events-and-celebrations' &&
+        item.pricing_type === 'quote' &&
+        item.currency === 'INR' &&
+        !item.price_review_required,
+    );
+    if (!service) {
+      res.status(400).json({error: 'This listing is not available for event quote enquiries.'});
+      return;
+    }
+    const customer = store.users.find((item) => item._id === req.auth!.sub);
+    const merchant = store.merchants.find((item) => item._id === service.merchant_id);
+    if (!customer || !merchant) {
+      res.status(404).json({error: 'Customer or service provider profile not found.'});
+      return;
+    }
+    const enquiry: EventEnquiryRecord = {
+      _id: crypto.randomUUID(),
+      customer_id: customer._id,
+      customer_name: customer.full_name,
+      merchant_id: merchant._id,
+      service_id: service._id,
+      service_title: service.title,
+      event_date: eventDate,
+      event_location: eventLocation,
+      guest_count: guestCount,
+      requirements,
+      starting_price: service.price,
+      currency: 'INR',
+      status: 'pending',
+      created_at: now,
+      updated_at: now,
+    };
+    store.event_enquiries.push(enquiry);
+    if (merchant.user_id) {
+      store.notifications.push({
+        _id: crypto.randomUUID(),
+        user_id: merchant.user_id,
+        title: 'New Event Quote Enquiry',
+        message: `${service.title}: ${eventDate}, ${guestCount} guests, ${eventLocation}.`,
+        type: 'event-enquiry',
+        related_booking_id: '',
+        is_read: false,
+        created_at: now,
+      });
+    }
+    writeLocalDb(store);
+    res.status(201).json({
+      event_enquiry_id: enquiry._id,
+      message: 'Your quote enquiry was sent to the service provider. No payment has been taken.',
+    });
+  });
+
   app.post('/api/payments/create-order', requireRole('customer'), async (req: AuthedRequest, res: Response) => {
     const body = (req.body || {}) as Record<string, unknown>;
     const items = body.items;
@@ -2808,6 +3229,12 @@ async function startServer() {
         const svc = await mongoDb.collection('services').findOne({_id: svcOid, is_active: true});
         if (!svc) {
           res.status(404).json({error: 'One of the selected services is unavailable.'});
+          return;
+        }
+        const serviceMerchant = await mongoDb.collection('merchants').findOne({_id: svc.merchant_id});
+        const eligibilityError = getServiceEligibilityError(svc, serviceMerchant as never);
+        if (eligibilityError) {
+          res.status(400).json({error: eligibilityError});
           return;
         }
         const availDays = Array.isArray(svc.availability_days) ? (svc.availability_days as string[]) : [];
@@ -2869,6 +3296,7 @@ async function startServer() {
             customer_id: new ObjectId(req.auth!.sub),
             amount: totalAmount,
             amount_cents: amountCents,
+            currency: 'INR',
             mode: 'razorpay-test',
             status: 'created',
             created_at: now,
@@ -2897,6 +3325,7 @@ async function startServer() {
         customer_id: new ObjectId(req.auth!.sub),
         amount: totalAmount,
         amount_cents: amountCents,
+        currency: 'INR',
         mode: 'test-checkout',
         status: 'created',
         created_at: now,
@@ -2908,7 +3337,7 @@ async function startServer() {
         platform_fee: platformFee,
         total_amount: totalAmount,
         amount_cents: amountCents,
-        currency: 'USD',
+        currency: 'INR',
         mode: 'test-checkout',
       });
       return;
@@ -2937,6 +3366,14 @@ async function startServer() {
       const svc = store.services.find((s) => s._id === serviceId && s.is_active);
       if (!svc) {
         res.status(404).json({error: 'One of the selected services is unavailable.'});
+        return;
+      }
+      const eligibilityError = getServiceEligibilityError(
+        svc as never,
+        (store.merchants.find((merchant) => merchant._id === svc.merchant_id) || null) as never,
+      );
+      if (eligibilityError) {
+        res.status(400).json({error: eligibilityError});
         return;
       }
       if (!svc.availability_days.includes(weekday)) {
@@ -2999,6 +3436,7 @@ async function startServer() {
           customer_id: req.auth!.sub,
           amount: totalAmount,
           amount_cents: amountCents,
+          currency: 'INR',
           mode: 'razorpay-test',
           status: 'created',
           created_at: now,
@@ -3029,6 +3467,7 @@ async function startServer() {
       customer_id: req.auth!.sub,
       amount: totalAmount,
       amount_cents: amountCents,
+      currency: 'INR',
       mode: 'test-checkout',
       status: 'created',
       created_at: now,
@@ -3041,7 +3480,7 @@ async function startServer() {
       platform_fee: platformFee,
       total_amount: totalAmount,
       amount_cents: amountCents,
-      currency: 'USD',
+      currency: 'INR',
       mode: 'test-checkout',
     });
   });
@@ -3127,6 +3566,12 @@ async function startServer() {
           res.status(404).json({error: 'Selected service is no longer active.'});
           return;
         }
+        const merchant = await mongoDb.collection('merchants').findOne({_id: svc.merchant_id});
+        const eligibilityError = getServiceEligibilityError(svc, merchant as never);
+        if (eligibilityError) {
+          res.status(400).json({error: eligibilityError});
+          return;
+        }
         const availDays = Array.isArray(svc.availability_days) ? (svc.availability_days as string[]) : [];
         const timeSlots = Array.isArray(svc.time_slots) ? (svc.time_slots as string[]) : [];
         if (!availDays.includes(weekday) || !timeSlots.includes(timeSlot)) {
@@ -3149,7 +3594,6 @@ async function startServer() {
           res.status(409).json({error: `Slot ${dateStr} ${timeSlot} is already reserved.`});
           return;
         }
-        const merchant = await mongoDb.collection('merchants').findOne({_id: svc.merchant_id});
         const lineSubtotal = Math.round(Number(svc.price) * qty * 100) / 100;
         subtotal += lineSubtotal;
         prepared.push({svc: svc as never, merchant: merchant as never, qty, lineSubtotal, dateStr, timeSlot, instructions});
@@ -3203,6 +3647,7 @@ async function startServer() {
           quantity: entry.qty,
           unit_price: Number(entry.svc.price || 0),
           total_amount: lineTotal,
+          currency: 'INR',
           appointment_date: entry.dateStr,
           appointment_time: entry.timeSlot,
           instructions: entry.instructions,
@@ -3303,6 +3748,12 @@ async function startServer() {
         res.status(404).json({error: 'Selected service is no longer active.'});
         return;
       }
+      const merchant = store.merchants.find((m) => m._id === svc.merchant_id) || null;
+      const eligibilityError = getServiceEligibilityError(svc as never, merchant as never);
+      if (eligibilityError) {
+        res.status(400).json({error: eligibilityError});
+        return;
+      }
       if (!svc.availability_days.includes(weekday) || !svc.time_slots.includes(timeSlot)) {
         res.status(400).json({error: `Slot ${dateStr} ${timeSlot} is not offered for ${svc.title}.`});
         return;
@@ -3325,7 +3776,6 @@ async function startServer() {
         res.status(409).json({error: `Slot ${dateStr} ${timeSlot} is already reserved.`});
         return;
       }
-      const merchant = store.merchants.find((m) => m._id === svc.merchant_id) || null;
       const lineSubtotal = Math.round(svc.price * qty * 100) / 100;
       subtotal += lineSubtotal;
       prepared.push({svc, merchant, qty, lineSubtotal, dateStr, timeSlot, instructions});
@@ -3379,6 +3829,7 @@ async function startServer() {
         quantity: entry.qty,
         unit_price: entry.svc.price,
         total_amount: lineTotal,
+        currency: 'INR',
         appointment_date: entry.dateStr,
         appointment_time: entry.timeSlot,
         instructions: entry.instructions,
@@ -3474,7 +3925,12 @@ async function startServer() {
         .toArray();
       const bookings = docs.map((d) => sanitizeBooking(d as never, true));
       const revenue = bookings
-        .filter((b) => b.booking_status === 'confirmed' || b.booking_status === 'in_progress' || b.booking_status === 'completed')
+        .filter(
+          (b) =>
+            (b.booking_status === 'confirmed' || b.booking_status === 'in_progress' || b.booking_status === 'completed') &&
+            b.currency === 'INR' &&
+            !b.currency_review_required,
+        )
         .reduce((acc, b) => acc + b.total_amount, 0);
       res.json({
         bookings,
@@ -3500,7 +3956,12 @@ async function startServer() {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((b) => sanitizeBooking(b as never, true));
     const revenue = bookings
-      .filter((b) => b.booking_status === 'confirmed' || b.booking_status === 'in_progress' || b.booking_status === 'completed')
+      .filter(
+        (b) =>
+          (b.booking_status === 'confirmed' || b.booking_status === 'in_progress' || b.booking_status === 'completed') &&
+          b.currency === 'INR' &&
+          !b.currency_review_required,
+      )
       .reduce((acc, b) => acc + b.total_amount, 0);
     res.json({
       bookings,
@@ -4275,7 +4736,7 @@ async function startServer() {
     let activeServices: ReturnType<typeof sanitizeService>[] = [];
     if (mongoDb) {
       const [sDocs, mDocs, cDocs] = await Promise.all([
-        mongoDb.collection('services').find({is_active: true}).limit(40).toArray(),
+        mongoDb.collection('services').find({is_active: true, price_review_required: {$ne: true}}).limit(40).toArray(),
         mongoDb.collection('merchants').find().toArray(),
         mongoDb.collection('categories').find().toArray(),
       ]);
@@ -4293,7 +4754,7 @@ async function startServer() {
       const merchantMap = new Map(store.merchants.map((m) => [m._id, m as never]));
       const catMap = new Map(store.categories.map((c) => [c.slug, c as never]));
       activeServices = store.services
-        .filter((s) => s.is_active)
+        .filter((s) => s.is_active && !s.price_review_required)
         .slice(0, 40)
         .map((s) =>
           sanitizeService(

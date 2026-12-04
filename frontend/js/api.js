@@ -67,6 +67,8 @@ export const api = {
   getServiceDetail: (serviceId) => request(`/api/services/${encodeURIComponent(serviceId)}`, {method: 'GET'}),
   getMyServices: () => request('/api/services/mine', {method: 'GET'}),
   createService: (payload) => request('/api/services', {method: 'POST', body: JSON.stringify(payload)}),
+  createEventEnquiry: (payload) =>
+    request('/api/event-enquiries', {method: 'POST', body: JSON.stringify(payload)}),
   updateService: (serviceId, payload) =>
     request(`/api/services/${encodeURIComponent(serviceId)}`, {method: 'PUT', body: JSON.stringify(payload)}),
   deleteService: (serviceId) =>
@@ -124,6 +126,11 @@ export const api = {
     request(`/api/admin/users/${encodeURIComponent(userId)}/status`, {
       method: 'PATCH',
       body: JSON.stringify({is_active}),
+    }),
+  reviewAdminHealthcareCredentials: (merchantId, payload) =>
+    request(`/api/admin/merchants/${encodeURIComponent(merchantId)}/healthcare-credentials`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     }),
   createAdminCategory: (payload) =>
     request('/api/admin/categories', {method: 'POST', body: JSON.stringify(payload)}),

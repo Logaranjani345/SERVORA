@@ -1,70 +1,21 @@
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from models.user import clean_text, utc_now_iso
 
+_CATALOG_PATH = Path(__file__).resolve().parents[2] / "shared" / "catalog.json"
+with _CATALOG_PATH.open(encoding="utf-8") as _catalog_file:
+    SERVICE_CATALOG = json.load(_catalog_file)
+
 DEFAULT_CATEGORIES = [
     {
-        "slug": "home-cleaning",
-        "name": "Home Cleaning",
-        "description": "Deep kitchen, bathroom, move-out, and scheduled home upkeep.",
-        "icon": "sparkles",
+        "slug": category["slug"],
+        "name": category["name"],
+        "description": category["description"],
+        "icon": category["icon"],
         "is_active": True,
-    },
-    {
-        "slug": "plumbing",
-        "name": "Plumbing",
-        "description": "Leak detection, pipe fitting, fixture replacement, and drain care.",
-        "icon": "wrench",
-        "is_active": True,
-    },
-    {
-        "slug": "electrical-services",
-        "name": "Electrical Services",
-        "description": "Circuit diagnostics, panel upgrades, lighting, and wiring safety.",
-        "icon": "bolt",
-        "is_active": True,
-    },
-    {
-        "slug": "appliance-repair",
-        "name": "Appliance Repair",
-        "description": "Washer, refrigerator, oven, and HVAC unit diagnostics and repair.",
-        "icon": "cog",
-        "is_active": True,
-    },
-    {
-        "slug": "beauty-wellness",
-        "name": "Beauty and Wellness",
-        "description": "At-home grooming, skincare, salon styling, and therapeutic massage.",
-        "icon": "heart",
-        "is_active": True,
-    },
-    {
-        "slug": "painting",
-        "name": "Painting",
-        "description": "Interior wall prep, exterior coatings, and detailed trim finishes.",
-        "icon": "brush",
-        "is_active": True,
-    },
-    {
-        "slug": "moving-services",
-        "name": "Moving Services",
-        "description": "Careful packing, local home relocations, and furniture transport.",
-        "icon": "truck",
-        "is_active": True,
-    },
-    {
-        "slug": "computer-tech-support",
-        "name": "Computer and Technical Support",
-        "description": "Workstation setup, network troubleshooting, and hardware repair.",
-        "icon": "laptop",
-        "is_active": True,
-    },
-    {
-        "slug": "personal-consultations",
-        "name": "Personal Consultations",
-        "description": "One-on-one home planning, tutoring, fitness, and advisory sessions.",
-        "icon": "chat",
-        "is_active": True,
-    },
+    }
+    for category in SERVICE_CATALOG["categories"]
 ]
 
 ALLOWED_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -101,13 +52,30 @@ def validate_service_payload(data: Any, partial: bool = False) -> Tuple[Optional
         cleaned["short_description"] = short_desc
 
     if not partial or "price" in data:
+        if isinstance(data.get("price"), bool):
+            return None, "Price must be a valid positive INR amount."
         try:
             price = float(data.get("price"))
         except (TypeError, ValueError):
             return None, "Price must be a valid number."
-        if price <= 0 or price > 100000:
-            return None, "Price must be between 1 and 100,000."
+        if price <= 0 or price > 1000000:
+            return None, "Price must be between 1 and 1,000,000 INR."
         cleaned["price"] = round(price, 2)
+        cleaned["currency"] = "INR"
+        cleaned["price_review_required"] = False
+
+    if not partial or "pricing_type" in data:
+        pricing_type = clean_text(data.get("pricing_type") or "fixed", 20).lower()
+        if pricing_type not in ("fixed", "quote"):
+            return None, "Pricing type must be fixed or quote."
+        cleaned["pricing_type"] = pricing_type
+
+    if (
+        "category_slug" in cleaned
+        and "pricing_type" in cleaned
+        and (cleaned["category_slug"] == "events-and-celebrations") != (cleaned["pricing_type"] == "quote")
+    ):
+        return None, "Event services must use quote pricing; other categories must use fixed pricing."
 
     if not partial or "duration_minutes" in data:
         raw_dur = data.get("duration_minutes", 60)
@@ -155,6 +123,11 @@ def validate_service_payload(data: Any, partial: bool = False) -> Tuple[Optional
                 if u.startswith("/uploads/") or u.startswith("/src/assets/images/"):
                     safe_images.append(u)
         cleaned["images"] = safe_images
+        cleaned["image_url"] = safe_images[0] if safe_images else ""
+        if cleaned.get("title"):
+            cleaned["image_alt"] = cleaned["title"]
+        elif isinstance(data.get("image_alt"), str):
+            cleaned["image_alt"] = clean_text(data["image_alt"], 180)
 
     if "is_active" in data:
         cleaned["is_active"] = bool(data.get("is_active"))
@@ -170,6 +143,9 @@ def sanitize_service_doc(
     merchant_doc: Optional[Dict[str, Any]] = None,
     category_doc: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    images = service_doc.get("images")
+    if not isinstance(images, list):
+        images = []
     return {
         "id": str(service_doc["_id"]),
         "merchant_id": str(service_doc.get("merchant_id", "")),
@@ -179,25 +155,55 @@ def sanitize_service_doc(
         "short_description": service_doc.get("short_description", ""),
         "description": service_doc.get("description", ""),
         "price": float(service_doc.get("price", 0)),
+        "currency": "INR" if service_doc.get("currency") == "INR" else "",
+        "pricing_type": "quote" if service_doc.get("pricing_type") == "quote" else "fixed",
+        "price_review_required": service_doc.get("price_review_required") is True,
         "duration_minutes": int(service_doc.get("duration_minutes", 60)),
         "service_area": service_doc.get("service_area", ""),
         "availability_days": service_doc.get("availability_days", []),
         "time_slots": service_doc.get("time_slots", []),
-        "images": service_doc.get("images", []),
+        "images": images,
+        "image_url": service_doc.get("image_url") or (images[0] if images else ""),
+        "image_alt": service_doc.get("image_alt") or service_doc.get("title", "Service"),
         "rating_avg": float(service_doc.get("rating_avg", 0)),
         "review_count": int(service_doc.get("review_count", 0)),
         "is_active": bool(service_doc.get("is_active", True)),
         "created_at": service_doc.get("created_at", ""),
         "updated_at": service_doc.get("updated_at", ""),
-        "merchant": {
-            "id": str(merchant_doc["_id"]),
-            "business_name": merchant_doc.get("business_name", ""),
-            "primary_category": merchant_doc.get("primary_category", ""),
-            "service_area": merchant_doc.get("service_area", ""),
-            "bio": merchant_doc.get("bio", ""),
-            "profile_image": merchant_doc.get("profile_image", ""),
-            "is_verified": bool(merchant_doc.get("is_verified", False)),
-        }
-        if merchant_doc
-        else None,
+        "merchant": (
+            {
+                "id": str(merchant_doc["_id"]),
+                "business_name": merchant_doc.get("business_name", ""),
+                "primary_category": merchant_doc.get("primary_category", ""),
+                "service_area": merchant_doc.get("service_area", ""),
+                "bio": merchant_doc.get("bio", ""),
+                "profile_image": merchant_doc.get("profile_image", ""),
+                "is_verified": bool(merchant_doc.get("is_verified", False)),
+                "healthcare_credentials_verified": bool(merchant_doc.get("healthcare_credentials_verified", False)),
+                "professional_credentials": (
+                    merchant_doc.get("professional_credentials", [])
+                    if merchant_doc.get("healthcare_credentials_verified") is True
+                    and isinstance(merchant_doc.get("professional_credentials"), list)
+                    else []
+                ),
+            }
+            if merchant_doc
+            else None
+        ),
     }
+
+
+def service_booking_error(
+    service_doc: Dict[str, Any],
+    merchant_doc: Optional[Dict[str, Any]] = None,
+) -> Optional[str]:
+    if service_doc.get("price_review_required") is True or service_doc.get("currency") != "INR":
+        return "This legacy service price must be confirmed in INR by its merchant before booking."
+    if service_doc.get("pricing_type") == "quote" or service_doc.get("category_slug") == "events-and-celebrations":
+        return "This event listing requires a quote enquiry and cannot be paid for through standard checkout."
+    if (
+        service_doc.get("category_slug") == "healthcare-services"
+        and (merchant_doc or {}).get("healthcare_credentials_verified") is not True
+    ):
+        return "Healthcare appointment requests are unavailable until provider qualifications are verified by SERVORA."
+    return None

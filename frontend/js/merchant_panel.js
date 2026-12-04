@@ -1,6 +1,13 @@
 import {SERVICE_CATEGORIES} from './data.js';
 import {appState} from './state.js';
-import {escapeHtml, renderImageWithFallback} from './ui.js';
+import {
+  escapeHtml,
+  formatHistoricalAmount,
+  formatInr,
+  getServiceFallbackImage,
+  getServiceImage,
+  renderImageWithFallback,
+} from './ui.js';
 
 const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -8,6 +15,7 @@ export function renderMerchantServicesPanel() {
   const {myServices, myServicesLoading, editingServiceId, categories, user} = appState;
   const catList = categories.length ? categories : SERVICE_CATEGORIES;
   const editingSvc = editingServiceId ? myServices.find((s) => s.id === editingServiceId) : null;
+  const isEventCategory = editingSvc?.category_slug === 'events-and-celebrations';
 
   const selectedDays = editingSvc ? editingSvc.availability_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const slotsValue = editingSvc ? (editingSvc.time_slots || []).join(', ') : '09:00, 11:30, 14:00, 16:30';
@@ -48,6 +56,11 @@ export function renderMerchantServicesPanel() {
       </div>
 
       <div id="service-form-feedback"></div>
+      ${
+        editingSvc?.price_review_required
+          ? `<div class="alert alert-info">Your previous price has no confirmed currency. Enter the correct amount in INR before publishing this service again.</div>`
+          : ''
+      }
 
       <form id="merchant-service-form" class="form-grid">
         <div class="form-row-2">
@@ -74,19 +87,30 @@ export function renderMerchantServicesPanel() {
 
         <div class="form-row-2">
           <div class="form-field">
-            <label class="form-label" for="svc-price">Price ($)</label>
+            <label class="form-label" for="svc-price">Starting price (₹)</label>
             <input
               id="svc-price"
               name="price"
               class="form-control tabular-nums"
               type="number"
               min="1"
+              max="1000000"
               step="0.01"
               required
-              placeholder="75.00"
-              value="${editingSvc ? escapeHtml(editingSvc.price) : ''}"
+              placeholder="e.g. 1,499"
+              value="${editingSvc && !editingSvc.price_review_required ? escapeHtml(editingSvc.price) : ''}"
             />
           </div>
+          <div class="form-field">
+            <label class="form-label" for="svc-pricing-type">Pricing Type</label>
+            <select id="svc-pricing-type" name="pricing_type" class="form-control">
+              <option value="fixed" ${editingSvc?.pricing_type !== 'quote' ? 'selected' : ''}>Fixed INR price</option>
+              <option value="quote" ${editingSvc?.pricing_type === 'quote' ? 'selected' : ''} ${isEventCategory ? '' : 'disabled'}>Event package - request a quote</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
           <div class="form-field">
             <label class="form-label" for="svc-duration">Duration (minutes)</label>
             <input
@@ -111,7 +135,7 @@ export function renderMerchantServicesPanel() {
               class="form-control"
               type="text"
               required
-              placeholder="Austin Metro"
+              placeholder="Bengaluru"
               value="${escapeHtml(editingSvc?.service_area || user?.merchant_profile?.service_area || user?.city || '')}"
             />
           </div>
@@ -200,20 +224,20 @@ export function renderMerchantServicesPanel() {
             : `<div class="service-manage-list">
                 ${myServices
                   .map((svc) => {
-                    const thumb =
-                      (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
+                    const thumb = getServiceImage(svc, catList);
+                    const fallbackImage = getServiceFallbackImage(svc, catList);
                     return `
                       <div class="service-manage-row">
                         <div class="service-manage-info">
                           <div class="service-manage-thumb">
-                            ${renderImageWithFallback(thumb, svc.title, svc.category_name)}
+                            ${renderImageWithFallback(thumb, svc.image_alt || svc.title, svc.category_name, fallbackImage)}
                           </div>
                           <div>
                             <h3 class="service-title">${escapeHtml(svc.title)}</h3>
                             <p class="meta-line" style="margin: 4px 0 0;">
                               <span>${escapeHtml(svc.category_name)}</span>
                               <span aria-hidden="true">&middot;</span>
-                              <span class="tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
+                              <span class="tabular-nums">${escapeHtml(svc.price_review_required ? 'Currency review required' : svc.pricing_type === 'quote' ? `Packages from ${formatInr(svc.price)}` : formatInr(svc.price))}</span>
                               <span aria-hidden="true">&middot;</span>
                               <span>${svc.is_active ? 'Active' : 'Inactive'}</span>
                             </p>
@@ -324,7 +348,7 @@ export function renderMerchantBookingsPanel() {
                   </div>
                   <div style="text-align: right;">
                     <span class="status-label status-${escapeHtml(b.booking_status)}">${escapeHtml(formatMerchantBookingStatus(b.booking_status))}</span>
-                    <div class="price-text tabular-nums" style="margin-top: 4px;">$${escapeHtml(Number(b.total_amount).toFixed(2))}</div>
+                    <div class="price-text tabular-nums" style="margin-top: 4px;">${escapeHtml(formatHistoricalAmount(b.total_amount, b.currency_review_required))}</div>
                   </div>
                 </div>
 

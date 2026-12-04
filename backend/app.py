@@ -10,6 +10,7 @@ from routes.assistant import assistant_bp
 from routes.auth import auth_bp
 from routes.bookings import bookings_bp
 from routes.categories import categories_bp
+from routes.event_enquiries import event_enquiries_bp
 from routes.favourites import favourites_bp
 from routes.health import health_bp
 from routes.merchants import merchants_bp
@@ -46,6 +47,7 @@ def create_app() -> Flask:
     app.register_blueprint(users_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(categories_bp)
+    app.register_blueprint(event_enquiries_bp)
     app.register_blueprint(merchants_bp)
     app.register_blueprint(services_bp)
     app.register_blueprint(uploads_bp)

@@ -16,6 +16,8 @@ export const appState = {
   // Phase 2 Marketplace Data
   categories: [],
   services: [],
+  servicesPage: 1,
+  homeServices: null,
   servicesLoading: false,
   servicesError: '',
   selectedServiceId: null,
@@ -83,6 +85,15 @@ export const appState = {
 
   // Phase 4 Reviews, Favourites, Notifications, Reports, Admin & Service Finder Assistant
   selectedServiceReviews: [],
+  eventInquiry: {
+    event_date: '',
+    event_location: '',
+    guest_count: '',
+    requirements: '',
+    submitting: false,
+    message: '',
+    error: '',
+  },
   reportOpen: false,
 
   favourites: [],

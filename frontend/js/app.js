@@ -19,7 +19,14 @@ import {
   renderMerchantServicesPanel,
 } from './merchant_panel.js';
 import {appState, clearAuthSession, clearCart, setAuthSession} from './state.js';
-import {escapeHtml, getCategoryIconSvg, renderImageWithFallback} from './ui.js';
+import {
+  escapeHtml,
+  formatInr,
+  getCategoryIconSvg,
+  getServiceFallbackImage,
+  getServiceImage,
+  renderImageWithFallback,
+} from './ui.js';
 
 const appRoot = () => document.getElementById('app-root');
 
@@ -33,6 +40,7 @@ function readFileAsDataUrl(file) {
 }
 
 async function fetchServicesList() {
+  appState.servicesPage = 1;
   appState.servicesLoading = true;
   appState.servicesError = '';
   renderApp();
@@ -119,6 +127,15 @@ async function fetchServiceDetail(serviceId) {
   appState.selectedServiceId = serviceId;
   appState.selectedService = null;
   appState.selectedServiceReviews = [];
+  appState.eventInquiry = {
+    event_date: '',
+    event_location: '',
+    guest_count: '',
+    requirements: '',
+    submitting: false,
+    message: '',
+    error: '',
+  };
   appState.reportOpen = false;
   appState.serviceDetailLoading = true;
   appState.selectedSlotState = {
@@ -331,303 +348,342 @@ function navigateTo(route, extra = {}) {
   window.scrollTo({top: 0, behavior: 'auto'});
 }
 
+function renderIcon(name, size = 19) {
+  const paths = {
+    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    categories: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    providers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/>',
+    bookings: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    heart: '<path d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.5Z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.6 7.6 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.6 7.6 0 0 1 0 2Z"/>',
+    dashboard: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+    cart: '<path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+    moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="m18 6-12 12M6 6l12 12"/>',
+    arrow: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.categories}</svg>`;
+}
+
+function renderSidebar() {
+  const customerOrGuest = !appState.user || appState.user.role === 'customer';
+  const active = (route) => appState.route === route;
+  const actionLink = (action, label, icon, isActive = false) => `
+    <button type="button" class="app-nav-link ${isActive ? 'is-active' : ''}" data-sidebar-action="${action}" ${isActive ? 'aria-current="page"' : ''}>
+      ${renderIcon(icon)}<span>${escapeHtml(label)}</span>
+    </button>`;
+  const routeLink = (route, label, icon, isActive = false) => `
+    <button type="button" class="app-nav-link ${isActive ? 'is-active' : ''}" data-nav="${route}" ${isActive ? 'aria-current="page"' : ''}>
+      ${renderIcon(icon)}<span>${escapeHtml(label)}</span>
+    </button>`;
+
+  return `
+    <aside class="app-sidebar ${appState.mobileMenuOpen ? 'is-open' : ''}" id="app-sidebar" aria-label="Main sidebar">
+      <a href="#home" class="app-brand" data-nav="home" aria-label="SERVORA home">
+        <span class="app-brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M25.8 5.6C14.3 5.3 7.2 9.7 7.2 18.1c0 4.5 3.1 7.8 7.5 7.8 8.8 0 11.8-9.9 11.1-20.3Z" fill="currentColor"/><path d="M5.2 27.1c3.4-7.6 8.5-12.4 15.4-15.5" stroke="#F7F6F0" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span><strong>SERVORA</strong><small>Services, closer to you.</small></span>
+      </a>
+
+      <p class="sidebar-section-label">DISCOVER</p>
+      <nav class="app-sidebar-nav" aria-label="Marketplace">
+        ${routeLink('home', 'Home', 'home', active('home'))}
+        ${routeLink('services', 'Explore Services', 'search', active('services') || active('service-detail'))}
+        ${actionLink('categories', 'Categories', 'categories')}
+        ${routeLink('providers', 'Providers', 'providers', active('providers') || active('provider-detail'))}
+        ${actionLink('how-it-works', 'How It Works', 'dashboard')}
+      </nav>
+
+      <p class="sidebar-section-label">YOUR ACCOUNT</p>
+      <nav class="app-sidebar-nav" aria-label="Your account">
+        ${actionLink('bookings', 'My Bookings', 'bookings', active('dashboard') && appState.dashboardTab === 'bookings')}
+        ${customerOrGuest ? actionLink('favourites', 'Favorites', 'heart', active('dashboard') && appState.dashboardTab === 'favourites') : ''}
+        ${actionLink('profile', 'Profile / Settings', 'settings', active('dashboard') && appState.dashboardTab === 'profile')}
+        ${appState.user ? routeLink('dashboard', 'Workspace', 'dashboard', active('dashboard') && !['bookings', 'favourites', 'profile'].includes(appState.dashboardTab)) : ''}
+        ${appState.cart.length ? routeLink('cart', `Your Cart (${appState.cart.length})`, 'cart', active('cart')) : ''}
+      </nav>
+
+      <div class="sidebar-promo">
+        <img src="/src/assets/images/hero_home_service_1796378301322.jpg" alt="" />
+        <div class="sidebar-promo-content">
+          <span>THE SERVORA DIFFERENCE</span>
+          <h2>Better Services, Easier Living</h2>
+          <p>Find trusted local experts for the things that matter at home.</p>
+          <button type="button" data-nav-btn="services">Explore services ${renderIcon('arrow', 16)}</button>
+        </div>
+      </div>
+      ${appState.user ? `<button type="button" class="sidebar-signout" id="sidebar-logout-btn">${renderIcon('close', 17)} Sign out</button>` : ''}
+    </aside>
+    <button class="sidebar-backdrop ${appState.mobileMenuOpen ? 'is-visible' : ''}" id="sidebar-backdrop" aria-label="Close navigation" tabindex="-1"></button>
+  `;
+}
+
 function renderHeader() {
-  const navItems = [
-    {id: 'home', label: 'Home'},
-    {id: 'services', label: 'Services'},
-    {id: 'providers', label: 'Providers'},
-    {id: 'how-it-works', label: 'How It Works'},
-  ];
+  const today = new Date();
+  const weekday = today.toLocaleDateString(undefined, {weekday: 'long'});
+  const date = today.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const initials = (appState.user?.full_name || 'SERVORA')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] || '')
+    .join('')
+    .toUpperCase();
 
-  if (appState.cart.length > 0 || appState.user?.role === 'customer') {
-    navItems.push({id: 'cart', label: `Cart (${appState.cart.length})`});
-  }
-
-  if (appState.user) {
-    navItems.push({id: 'dashboard', label: 'Dashboard'});
-  }
-
-  const navLinksHtml = navItems
-    .map(
-      (item) => `
-      <a href="#${item.id}" class="nav-link ${appState.route === item.id ? 'is-active' : ''}" data-nav="${item.id}">
-        ${escapeHtml(item.label)}
-      </a>`,
-    )
-    .join('');
-
-  const primaryActionHtml = appState.user
-    ? `<button type="button" class="btn btn-secondary btn-sm" id="header-logout-btn">Sign Out</button>`
+  const accountControl = appState.user
+    ? `
+      <div class="profile-menu-wrap">
+        <button type="button" class="profile-menu-toggle" id="profile-menu-toggle" aria-expanded="false" aria-haspopup="true">
+          <span class="profile-avatar">${escapeHtml(initials)}</span>
+          <span class="profile-menu-label"><strong>${escapeHtml(appState.user.full_name.split(' ')[0])}</strong><small>${escapeHtml(appState.user.role)}</small></span>
+          ${renderIcon('arrow', 15)}
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown" hidden>
+          <button type="button" data-sidebar-action="profile">${renderIcon('settings', 17)} Profile &amp; Settings</button>
+          <button type="button" id="header-logout-btn">${renderIcon('close', 17)} Sign Out</button>
+        </div>
+      </div>`
     : `<button type="button" class="btn btn-primary btn-sm" id="header-signin-btn">Sign In</button>`;
 
   return `
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="#home" class="brand-wordmark" data-nav="home">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="6" fill="#2563EB"/>
-            <path d="M8 12.5L10.8 15.3L16.5 9.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>SERVORA</span>
-        </a>
-
-        <nav class="primary-nav" aria-label="Primary navigation">
-          ${navLinksHtml}
-        </nav>
-
-        <div class="header-actions">
-          <div class="header-desktop-actions">
-            ${primaryActionHtml}
-          </div>
-          <button
-            type="button"
-            class="mobile-menu-btn"
-            id="mobile-menu-toggle"
-            aria-label="Toggle navigation menu"
-            aria-expanded="${appState.mobileMenuOpen ? 'true' : 'false'}"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <line x1="3" y1="12" x2="21" y2="12"/>
-              <line x1="3" y1="18" x2="21" y2="18"/>
-            </svg>
-          </button>
-        </div>
+    <header class="dashboard-topbar">
+      <div class="topbar-leading">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="${appState.mobileMenuOpen ? 'true' : 'false'}">
+          ${renderIcon(appState.mobileMenuOpen ? 'close' : 'menu', 21)}
+        </button>
+        <div class="topbar-date"><span>${escapeHtml(weekday)}</span><strong>${escapeHtml(date)}</strong></div>
       </div>
-
-      <div class="mobile-nav-drawer ${appState.mobileMenuOpen ? 'is-open' : ''}">
-        <div class="mobile-nav-list">
-          ${navItems
-            .map(
-              (item) => `
-              <a href="#${item.id}" class="nav-link ${appState.route === item.id ? 'is-active' : ''}" data-nav="${item.id}">
-                ${escapeHtml(item.label)}
-              </a>`,
-            )
-            .join('')}
-          <div style="padding-top: 8px;">
-            ${
-              appState.user
-                ? `<button type="button" class="btn btn-secondary" style="width: 100%;" id="mobile-logout-btn">Sign Out</button>`
-                : `<button type="button" class="btn btn-primary" style="width: 100%;" id="mobile-signin-btn">Sign In</button>`
-            }
-          </div>
-        </div>
+      <form class="topbar-search" id="global-search-form" role="search">
+        ${renderIcon('search', 20)}
+        <label class="sr-only" for="global-search-input">Search services and professionals</label>
+        <input id="global-search-input" type="search" placeholder="Search for services, professionals and more..." value="${escapeHtml(appState.filters.query)}" />
+        <kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+      </form>
+      <div class="topbar-actions">
+        <button type="button" class="topbar-icon-btn" id="notifications-button" aria-label="Notifications${appState.unreadNotifications ? `, ${appState.unreadNotifications} unread` : ''}">
+          ${renderIcon('bell', 19)}${appState.unreadNotifications ? `<span class="notification-dot">${escapeHtml(appState.unreadNotifications > 9 ? '9+' : appState.unreadNotifications)}</span>` : ''}
+        </button>
+        <button type="button" class="topbar-icon-btn theme-toggle" id="theme-toggle" aria-label="${isDark ? 'Switch to light theme' : 'Switch to dark theme'}" title="${isDark ? 'Light theme' : 'Dark theme'}">${renderIcon(isDark ? 'sun' : 'moon', 19)}</button>
+        <div class="topbar-account">${accountControl}</div>
       </div>
     </header>
   `;
 }
 
+function homeCategoryFilters(categories) {
+  const filters = [
+    {label: 'All', pattern: null},
+    {label: 'Home Services', pattern: /home|clean|plumb/i},
+    {label: 'Beauty & Wellness', pattern: /beauty|wellness/i},
+    {label: 'Education', pattern: /education|tutor|consult/i},
+    {label: 'Healthcare', pattern: /health|medical|care service/i},
+    {label: 'Repair & Maintenance', pattern: /repair|plumb|electric|appliance|computer|paint/i},
+    {label: 'Events', pattern: /event|party|catering/i},
+  ];
+
+  return filters
+    .map((filter) => ({
+      ...filter,
+      category: filter.pattern ? categories.find((category) => filter.pattern.test(`${category.name} ${category.slug}`)) : null,
+    }))
+    .map((filter) => {
+      if (filter.pattern && !filter.category) {
+        return `<span class="category-chip is-unavailable" aria-disabled="true" title="No matching service category is available yet">${escapeHtml(filter.label)}</span>`;
+      }
+      const slug = filter.category?.slug || 'all';
+      return `<button type="button" class="category-chip ${appState.filters.category === slug ? 'is-active' : ''}" data-category-slug="${escapeHtml(slug)}" aria-pressed="${appState.filters.category === slug}">${escapeHtml(filter.label)}</button>`;
+    })
+    .join('');
+}
+
+function renderHomeServiceCard(service, fallback = false) {
+  const serviceId = service.id || service._id || '';
+  const serviceCategories = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
+  const image = getServiceImage(service, serviceCategories);
+  const fallbackImage = getServiceFallbackImage(service, serviceCategories);
+  const category = service.category_name || service.category || 'Local service';
+  const location = service.service_area || service.city || 'Available near you';
+  const description = service.short_description || service.description || service.summary || '';
+  const rating = Number(service.rating_avg || 0);
+  const reviewCount = Number(service.review_count || 0);
+  const isFavourite = serviceId && appState.favouriteIds.includes(serviceId);
+  const price = service.price_review_required
+    ? 'Currency review required'
+    : service.pricing_type === 'quote'
+    ? `Packages from ${formatInr(service.price)} · quote required`
+    : fallback
+      ? formatInr(service.price)
+      : `From ${formatInr(service.price)}`;
+
+  return `
+    <article class="market-service-card ${fallback ? 'is-showcase' : ''}">
+      <div class="market-service-image">
+        ${renderImageWithFallback(image, service.image_alt || service.alt || service.title, category, fallbackImage)}
+        <span class="market-service-category">${escapeHtml(category)}</span>
+        ${
+          serviceId
+            ? `<button type="button" class="service-favorite ${isFavourite ? 'is-saved' : ''}" data-home-favorite="${escapeHtml(serviceId)}" aria-label="${isFavourite ? 'Remove from' : 'Add to'} favorites" aria-pressed="${Boolean(isFavourite)}">${renderIcon('heart', 18)}</button>`
+            : ''
+        }
+      </div>
+      <div class="market-service-content">
+        <div class="market-service-meta">
+          <span>${renderIcon('search', 14)} ${escapeHtml(location)}</span>
+          ${
+            reviewCount > 0
+              ? `<span class="market-rating"><span aria-hidden="true">★</span> ${escapeHtml(rating.toFixed(1))} <small>(${escapeHtml(reviewCount)})</small></span>`
+              : `<span class="market-rating is-new">New listing</span>`
+          }
+        </div>
+        <h3>${escapeHtml(service.title)}</h3>
+        <p>${escapeHtml(description)}</p>
+        <div class="market-service-footer">
+          <strong>${escapeHtml(price)}</strong>
+          ${
+            serviceId
+              ? `<button type="button" class="text-action" data-view-service="${escapeHtml(serviceId)}">View details ${renderIcon('arrow', 15)}</button>`
+              : `<button type="button" class="text-action" data-browse-category="${escapeHtml(category)}">Explore ${renderIcon('arrow', 15)}</button>`
+          }
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderHomeProviderCard(provider) {
+  const providerId = provider.id || provider._id || '';
+  const rating = Number(provider.rating_avg || 0);
+  const image = provider.profile_image || '/src/assets/images/service_electrical_repair_1796378301249.jpg';
+  return `
+    <article class="professional-card">
+      <div class="professional-avatar">${renderImageWithFallback(image, provider.business_name, provider.business_name)}</div>
+      <div class="professional-info">
+        <h3>${escapeHtml(provider.business_name || 'Local professional')}</h3>
+        <p>${escapeHtml(provider.primary_category || 'Independent professional')}</p>
+        <span class="professional-rating"><span aria-hidden="true">★</span> ${rating > 0 ? escapeHtml(rating.toFixed(1)) : 'New'} <small>&middot; ${escapeHtml(provider.service_area || 'Local service area')}</small></span>
+      </div>
+      ${providerId ? `<button type="button" class="icon-action" data-view-merchant="${escapeHtml(providerId)}" aria-label="View ${escapeHtml(provider.business_name || 'professional')} profile">${renderIcon('arrow', 17)}</button>` : ''}
+    </article>
+  `;
+}
+
 function renderHomeView() {
-  const catSource = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
-  const categoriesHtml = catSource
+  const categoryList = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
+  const categoriesHtml = categoryList
     .map(
-      (cat) => `
-    <button type="button" class="category-card" data-category-slug="${escapeHtml(cat.slug)}">
-      <span class="category-icon">${getCategoryIconSvg(cat.icon)}</span>
-      <span>
-        <strong class="category-name" style="display:block;">${escapeHtml(cat.name)}</strong>
-        <span class="category-desc" style="display:block;">${escapeHtml(cat.description)}</span>
-      </span>
-    </button>
-  `,
+      (category) => `
+        <button type="button" class="browse-category-card" data-category-slug="${escapeHtml(category.slug)}">
+          <span class="browse-category-icon">${getCategoryIconSvg(category.icon)}</span>
+          <span><strong>${escapeHtml(category.name)}</strong><small>${escapeHtml(category.description)}</small></span>
+          ${renderIcon('arrow', 16)}
+        </button>
+      `,
     )
     .join('');
 
-  const homeServices = appState.services.length ? appState.services.slice(0, 3) : null;
-  const featuredHtml = homeServices
-    ? homeServices
-        .map((svc) => {
-          const img = (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg';
-          return `
-            <article class="service-card">
-              <div class="service-thumb">
-                ${renderImageWithFallback(img, svc.title, svc.category_name)}
-              </div>
-              <div class="service-body">
-                <div class="meta-line">
-                  <span>${escapeHtml(svc.category_name)}</span>
-                  <span aria-hidden="true">&middot;</span>
-                  <span>${escapeHtml(svc.service_area)}</span>
-                </div>
-                <h3 class="service-title">${escapeHtml(svc.title)}</h3>
-                <p class="service-copy">${escapeHtml(svc.short_description || svc.description)}</p>
-                <div class="service-footer">
-                  <span class="price-text tabular-nums">$${escapeHtml(Number(svc.price).toFixed(2))}</span>
-                  <button type="button" class="btn btn-subtle btn-sm" data-view-service="${escapeHtml(svc.id)}">
-                    View Details
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join('')
-    : FEATURED_SHOWCASES.map(
-        (item) => `
-      <article class="service-card">
-        <div class="service-thumb">
-          ${renderImageWithFallback(item.image, item.alt, item.category)}
-        </div>
-        <div class="service-body">
-          <div class="meta-line">
-            <span>${escapeHtml(item.category)}</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>${escapeHtml(item.city)}</span>
-          </div>
-          <h3 class="service-title">${escapeHtml(item.title)}</h3>
-          <p class="service-copy">${escapeHtml(item.summary)}</p>
-          <div class="service-footer">
-            <span class="price-text tabular-nums">${escapeHtml(item.startingPrice)}</span>
-            <button type="button" class="btn btn-subtle btn-sm" data-browse-category="${escapeHtml(item.category)}">
-              Browse Category
-            </button>
-          </div>
-        </div>
-      </article>
-    `,
-      ).join('');
-
+  const services = appState.homeServices || appState.services || [];
+  const popular = [...services]
+    .sort((a, b) => Number(b.review_count || 0) - Number(a.review_count || 0) || Number(b.rating_avg || 0) - Number(a.rating_avg || 0))
+    .slice(0, 2);
+  const featuredServices = popular.length
+    ? popular.map((service) => renderHomeServiceCard(service)).join('')
+    : FEATURED_SHOWCASES.map((service) => renderHomeServiceCard(service, true)).join('');
+  const popularIds = new Set(popular.map((service) => service.id || service._id));
+  const recommended = [...services]
+    .filter((service) => !popularIds.has(service.id || service._id))
+    .sort((a, b) => Number(b.rating_avg || 0) - Number(a.rating_avg || 0))
+    .slice(0, 3);
+  const providerMap = new Map();
+  appState.merchants.forEach((provider) => providerMap.set(provider.id || provider._id, provider));
+  services.forEach((service) => {
+    if (service.merchant && (service.merchant.id || service.merchant._id)) {
+      const provider = service.merchant;
+      providerMap.set(provider.id || provider._id, {
+        ...provider,
+        primary_category: provider.primary_category || service.category_name,
+        service_area: provider.service_area || service.service_area,
+        rating_avg: provider.rating_avg || service.rating_avg,
+      });
+    }
+  });
+  const topProviders = [...providerMap.values()]
+    .sort((a, b) => Number(b.rating_avg || 0) - Number(a.rating_avg || 0))
+    .slice(0, 3);
+  const recommendationsHtml = recommended.length
+    ? recommended.map((service) => renderHomeServiceCard(service)).join('')
+    : `<div class="dashboard-empty-card"><p>${services.length ? 'Explore more services to discover something that fits your needs.' : 'Live service recommendations will appear here as listings become available.'}</p><button type="button" class="text-action" data-nav-btn="services">Browse all services ${renderIcon('arrow', 15)}</button></div>`;
+  const providersHtml = topProviders.length
+    ? topProviders.map(renderHomeProviderCard).join('')
+    : `<div class="dashboard-empty-card"><p>Browse verified independent providers and their active service listings.</p><button type="button" class="text-action" data-nav-btn="providers">Meet local providers ${renderIcon('arrow', 15)}</button></div>`;
   const stepsHtml = HOW_IT_WORKS_STEPS.map(
-    (step) => `
-    <article class="step-card">
-      <span class="step-index">${escapeHtml(step.number)}.</span>
-      <h3 class="step-title">${escapeHtml(step.title)}</h3>
-      <p class="step-copy">${escapeHtml(step.description)}</p>
-    </article>
-  `,
-  ).join('');
-
-  const testimonialsHtml = TESTIMONIALS.map(
-    (t) => `
-    <article class="testimonial-card">
-      <p class="testimonial-quote">&ldquo;${escapeHtml(t.quote)}&rdquo;</p>
-      <div class="testimonial-author">
-        <strong>${escapeHtml(t.name)}</strong>
-        <span>${escapeHtml(t.context)}</span>
-      </div>
-    </article>
-  `,
+    (step) => `<article class="step-card"><span class="step-index">${escapeHtml(step.number)}.</span><h3 class="step-title">${escapeHtml(step.title)}</h3><p class="step-copy">${escapeHtml(step.description)}</p></article>`,
   ).join('');
 
   return `
-    <section class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <p class="hero-tagline">Services, closer to you.</p>
-          <h1 class="hero-title">Find the right service. Meet the right expert.</h1>
-          <p class="hero-subtitle">
-            Discover trusted professionals and book services near you.
-          </p>
-
-          <form class="hero-search-form" id="hero-search-form">
-            <label class="hero-input-group">
-              <span class="sr-only">Search services</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input
-                type="search"
-                class="hero-input"
-                id="hero-query-input"
-                placeholder="What service do you need?"
-                value="${escapeHtml(appState.filters.query)}"
-              />
-            </label>
-
-            <label class="hero-input-group">
-              <span class="sr-only">Neighborhood or city</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-              </svg>
-              <input
-                type="text"
-                class="hero-input"
-                id="hero-city-input"
-                placeholder="City or neighborhood"
-                value="${escapeHtml(appState.filters.city)}"
-              />
-            </label>
-
-            <button type="submit" class="btn btn-primary">Browse Services</button>
-          </form>
-
-          <div class="hero-meta-line">
-            <span>Verified independent merchants</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>Transparent pricing</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>Smart location assistance</span>
-          </div>
-        </div>
-
-        <div class="hero-media">
-          ${renderImageWithFallback(
-            '/src/assets/images/hero_home_service_1796378301322.jpg',
-            'Home service professional reviewing an appointment checklist with a homeowner',
-            'Trusted Local Services',
-          )}
-        </div>
+    <div class="home-dashboard">
+      <div class="home-welcome">
+        <div><p class="eyebrow">YOUR LOCAL MARKETPLACE</p><h1>Explore</h1><p>Find thoughtful, reliable help for the things that make a house feel like home.</p></div>
+        <button type="button" class="welcome-location" data-sidebar-action="categories">${renderIcon('providers', 18)} <span>${escapeHtml(appState.filters.city || appState.user?.city || 'Explore your area')}</span></button>
       </div>
-    </section>
+      <div id="home-feedback" aria-live="polite"></div>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Popular service categories</h2>
-            <p class="section-subtitle">Select a category to explore local specialists and service listings.</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-nav-btn="services">Browse All Services</button>
-        </div>
-        <div class="grid-3">
-          ${categoriesHtml}
-        </div>
+      <div class="category-filter-row" role="group" aria-label="Filter by service category">
+        ${homeCategoryFilters(categoryList)}
       </div>
-    </section>
 
-    <section class="section section-subtle">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Featured services near you</h2>
-            <p class="section-subtitle">Live services published by verified local merchants.</p>
-          </div>
-          <button type="button" class="btn btn-subtle btn-sm" data-nav-btn="providers">View All Providers</button>
+      <section class="dashboard-feature-banner">
+        <div class="feature-banner-copy">
+          <span class="eyebrow">LOCAL EXPERTS. EVERYDAY EASE.</span>
+          <h2>Find the Right Expert for Every Need</h2>
+          <p>Trusted professionals, quality services, all in one place.</p>
+          <button type="button" class="btn btn-primary" data-nav-btn="services">Explore Services ${renderIcon('arrow', 17)}</button>
         </div>
-        <div class="grid-3">
-          ${featuredHtml}
+        <div class="feature-banner-image">
+          <img src="/src/assets/images/hero_home_service_1796378301322.jpg" alt="A home service professional helping a customer" />
+          <span class="banner-image-caption">Good help, close to home</span>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="how-it-works-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">How SERVORA works</h2>
-            <p class="section-subtitle">A structured workflow from discovery to confirmed doorstep arrival.</p>
-          </div>
+      <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">A GOOD PLACE TO START</p><h2>Popular Services</h2><p>Trusted local services people are exploring right now.</p></div><button type="button" class="text-action" data-nav-btn="services">View all services ${renderIcon('arrow', 15)}</button></div>
+        <div class="popular-content-grid">
+          <div class="market-service-grid">${featuredServices}</div>
+          <aside class="home-promo-card">
+            <img src="/src/assets/images/service_home_cleaning_1796378301143.jpg" alt="" />
+            <div class="home-promo-content"><span>MAKE ROOM FOR WHAT MATTERS</span><h3>Better Services, Easier Living</h3><p>Let trusted local professionals take care of your everyday to-do list.</p><button type="button" data-nav-btn="services">Find your service ${renderIcon('arrow', 15)}</button></div>
+          </aside>
         </div>
-        <div class="steps-grid">
-          ${stepsHtml}
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-subtle">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Community feedback</h2>
-            <p class="section-subtitle">Built for clear communication between customers and local professionals.</p>
-          </div>
-        </div>
-        <div class="grid-3">
-          ${testimonialsHtml}
-        </div>
-      </div>
-    </section>
+      <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">GOOD PEOPLE, GREAT WORK</p><h2>Top-Rated Professionals</h2><p>Meet independent providers with active services on SERVORA.</p></div><button type="button" class="text-action" data-nav-btn="providers">Browse providers ${renderIcon('arrow', 15)}</button></div>
+        <div class="professional-grid">${providersHtml}</div>
+      </section>
+
+      <section class="dashboard-section browse-categories-section" id="browse-categories">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h2>Browse by Category</h2><p>Explore the services available from local specialists.</p></div><button type="button" class="text-action" data-nav-btn="services">All categories ${renderIcon('arrow', 15)}</button></div>
+        <div class="browse-category-grid">${categoriesHtml}</div>
+      </section>
+
+      <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>Recommended Services</h2><p>More ways to get the right help for your home and day-to-day.</p></div></div>
+        <div class="market-service-grid">${recommendationsHtml}</div>
+      </section>
+
+      <section class="dashboard-promo-strip">
+        <div><p class="eyebrow">A LITTLE HELP GOES A LONG WAY</p><h2>Make more time for the things you love.</h2><p>Discover local service professionals, compare what they offer, and choose the help that works for you.</p></div>
+        <button type="button" class="btn btn-light" data-nav-btn="services">Explore local services ${renderIcon('arrow', 17)}</button>
+      </section>
+
+      <section class="dashboard-section how-it-works-section" id="how-it-works-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">SIMPLE FROM START TO FINISH</p><h2>How SERVORA Works</h2><p>From finding a specialist to feeling good about the result.</p></div></div>
+        <div class="steps-grid">${stepsHtml}</div>
+      </section>
+    </div>
   `;
 }
 
@@ -969,7 +1025,7 @@ function renderDashboardView() {
         <div class="metric-tile">
           <span class="metric-label">${role === 'merchant' ? 'Earned Revenue' : 'Database Mode'}</span>
           <span class="metric-value" ${role === 'merchant' ? '' : 'style="font-size: 1rem;"'}>
-            ${role === 'merchant' ? `$${escapeHtml(Number(mStats.revenue || 0).toFixed(2))}` : escapeHtml(appState.dbHealth?.database?.mode || 'connected')}
+            ${role === 'merchant' ? escapeHtml(formatInr(mStats.revenue || 0)) : escapeHtml(appState.dbHealth?.database?.mode || 'connected')}
           </span>
         </div>
       </div>
@@ -1155,6 +1211,41 @@ function attachEventListeners() {
     });
   });
 
+  document.querySelectorAll('[data-sidebar-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.getAttribute('data-sidebar-action');
+      appState.mobileMenuOpen = false;
+      if (action === 'categories' || action === 'how-it-works') {
+        if (appState.route !== 'home') navigateTo('home');
+        requestAnimationFrame(() => {
+          const targetId = action === 'categories' ? 'browse-categories' : 'how-it-works-section';
+          document.getElementById(targetId)?.scrollIntoView({behavior: 'smooth'});
+        });
+        return;
+      }
+      if (action === 'bookings') {
+        if (!appState.user) {
+          navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+          return;
+        }
+        navigateTo('dashboard', {dashboardTab: appState.user.role === 'admin' ? 'overview' : 'bookings'});
+        return;
+      }
+      if (action === 'favourites') {
+        if (appState.user?.role === 'customer') {
+          navigateTo('dashboard', {dashboardTab: 'favourites'});
+        } else {
+          navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+        }
+        return;
+      }
+      if (action === 'profile') {
+        if (appState.user) navigateTo('dashboard', {dashboardTab: 'profile'});
+        else navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+      }
+    });
+  });
+
   document.querySelectorAll('[data-auth-cta]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const role = btn.getAttribute('data-auth-cta') || 'customer';
@@ -1175,8 +1266,41 @@ function attachEventListeners() {
   document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
   document.getElementById('sidebar-logout-btn')?.addEventListener('click', handleLogout);
 
+  document.getElementById('global-search-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const query = document.getElementById('global-search-input')?.value || '';
+    navigateTo('services', {query, city: appState.filters.city, category: 'all'});
+  });
+
+  document.getElementById('notifications-button')?.addEventListener('click', () => {
+    if (!appState.user) {
+      navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+      return;
+    }
+    navigateTo('dashboard', {dashboardTab: appState.user.role === 'admin' ? 'overview' : 'notifications'});
+  });
+
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('servora-theme', theme);
+    renderApp();
+  });
+
+  document.getElementById('profile-menu-toggle')?.addEventListener('click', (e) => {
+    const button = e.currentTarget;
+    const menu = document.getElementById('profile-dropdown');
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!isOpen));
+    menu.hidden = isOpen;
+  });
+
   document.getElementById('mobile-menu-toggle')?.addEventListener('click', () => {
     appState.mobileMenuOpen = !appState.mobileMenuOpen;
+    renderApp();
+  });
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
+    appState.mobileMenuOpen = false;
     renderApp();
   });
 
@@ -1207,6 +1331,33 @@ function attachEventListeners() {
     btn.addEventListener('click', () => {
       const serviceId = btn.getAttribute('data-view-service');
       if (serviceId) fetchServiceDetail(serviceId);
+    });
+  });
+
+  document.querySelectorAll('[data-home-favorite]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const serviceId = btn.getAttribute('data-home-favorite');
+      if (!serviceId) return;
+      if (!appState.user) {
+        navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+        return;
+      }
+      if (appState.user.role !== 'customer') {
+        const feedback = document.getElementById('home-feedback');
+        if (feedback) feedback.innerHTML = '<div class="alert alert-info">Only Customer accounts can save services.</div>';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const isSaved = appState.favouriteIds.includes(serviceId);
+        const result = isSaved ? await api.removeFavourite(serviceId) : await api.addFavourite(serviceId);
+        appState.favouriteIds = result.service_ids || [];
+        await fetchFavourites();
+      } catch (err) {
+        const feedback = document.getElementById('home-feedback');
+        if (feedback) feedback.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message || 'Unable to update favorites.')}</div>`;
+        btn.disabled = false;
+      }
     });
   });
 
@@ -1252,6 +1403,10 @@ function attachEventListeners() {
   };
   document.getElementById('reset-filters-btn')?.addEventListener('click', resetFilters);
   document.getElementById('empty-reset-btn')?.addEventListener('click', resetFilters);
+  document.getElementById('load-more-services')?.addEventListener('click', () => {
+    appState.servicesPage += 1;
+    renderApp();
+  });
 
   // Service Finder Assistant
   document.getElementById('toggle-assistant-btn')?.addEventListener('click', () => {
@@ -1290,6 +1445,43 @@ function attachEventListeners() {
     const svc = appState.selectedService;
     if (svc && e.target.value) {
       fetchSlotsForSelectedService(svc.id, e.target.value);
+    }
+  });
+
+  document.getElementById('event-quote-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const service = appState.selectedService;
+    if (!service) return;
+    const formData = new FormData(e.target);
+    const inquiry = {
+      event_date: String(formData.get('event_date') || ''),
+      event_location: String(formData.get('event_location') || '').trim(),
+      guest_count: Number(formData.get('guest_count')),
+      requirements: String(formData.get('requirements') || '').trim(),
+    };
+    appState.eventInquiry = {...inquiry, submitting: false, message: '', error: ''};
+    if (!appState.user) {
+      appState.eventInquiry.error = 'Sign in with a Customer account to submit an enquiry.';
+      renderApp();
+      navigateTo('auth', {authMode: 'login', authRole: 'customer'});
+      return;
+    }
+    if (appState.user.role !== 'customer') {
+      appState.eventInquiry.error = 'Only Customer accounts can submit event enquiries.';
+      renderApp();
+      return;
+    }
+
+    appState.eventInquiry.submitting = true;
+    renderApp();
+    try {
+      const response = await api.createEventEnquiry({service_id: service.id, ...inquiry});
+      appState.eventInquiry.message = response.message || 'Your enquiry was sent to the service provider.';
+    } catch (err) {
+      appState.eventInquiry.error = err.message || 'Unable to send your enquiry.';
+    } finally {
+      appState.eventInquiry.submitting = false;
+      renderApp();
     }
   });
 
@@ -1359,9 +1551,11 @@ function attachEventListeners() {
       cartKey,
       service_id: svc.id,
       service_title: svc.title,
+      category_slug: svc.category_slug,
+      category_name: svc.category_name,
       merchant_id: svc.merchant_id,
       merchant_name: svc.merchant?.business_name || 'Verified Merchant',
-      image: (svc.images && svc.images[0]) || '/src/assets/images/service_home_cleaning_1796378301143.jpg',
+      image: getServiceImage(svc, appState.categories.length ? appState.categories : SERVICE_CATEGORIES),
       unit_price: Number(svc.price),
       duration_minutes: svc.duration_minutes,
       appointment_date: slotState.date,
@@ -1653,6 +1847,7 @@ function attachEventListeners() {
       title: form.querySelector('#svc-title')?.value || '',
       category_slug: form.querySelector('#svc-category')?.value || '',
       price: Number(form.querySelector('#svc-price')?.value || 0),
+      pricing_type: form.querySelector('#svc-pricing-type')?.value || 'fixed',
       duration_minutes: Number(form.querySelector('#svc-duration')?.value || 60),
       service_area: form.querySelector('#svc-area')?.value || '',
       short_description: form.querySelector('#svc-short-desc')?.value || '',
@@ -1678,6 +1873,7 @@ function attachEventListeners() {
       const [catsRes, svcsRes] = await Promise.all([api.getCategories(), api.getServices()]);
       appState.categories = catsRes.categories || [];
       appState.services = svcsRes.services || [];
+      appState.homeServices = svcsRes.services || [];
       renderApp();
       const fb = document.getElementById('service-form-feedback');
       if (fb) fb.innerHTML = `<div class="alert alert-success">Service saved to marketplace catalog.</div>`;
@@ -1696,6 +1892,16 @@ function attachEventListeners() {
       renderApp();
       window.scrollTo({top: 0, behavior: 'smooth'});
     });
+  });
+
+  document.getElementById('svc-category')?.addEventListener('change', (e) => {
+    const pricingSelect = document.getElementById('svc-pricing-type');
+    const quoteOption = pricingSelect?.querySelector('option[value="quote"]');
+    const isEventsCategory = e.target.value === 'events-and-celebrations';
+    if (quoteOption) quoteOption.disabled = !isEventsCategory;
+    if (pricingSelect && !isEventsCategory && pricingSelect.value === 'quote') {
+      pricingSelect.value = 'fixed';
+    }
   });
 
   document.querySelectorAll('[data-toggle-service]').forEach((btn) => {
@@ -1950,7 +2156,10 @@ function attachEventListeners() {
         const res = await api.createReview({booking_id: bookingId, rating, comment});
         await fetchMyBookings();
         const svcRes = await api.getServices().catch(() => null);
-        if (svcRes?.services) appState.services = svcRes.services;
+        if (svcRes?.services) {
+          appState.services = svcRes.services;
+          appState.homeServices = svcRes.services;
+        }
         const fb = document.getElementById('customer-bookings-feedback');
         if (fb) fb.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message || 'Review submitted.')}</div>`;
       } catch (err) {
@@ -2065,7 +2274,10 @@ function attachEventListeners() {
       try {
         const res = await api.toggleAdminServiceStatus(svcId, nextActive);
         const svcRes = await api.getServices().catch(() => null);
-        if (svcRes?.services) appState.services = svcRes.services;
+        if (svcRes?.services) {
+          appState.services = svcRes.services;
+          appState.homeServices = svcRes.services;
+        }
         await loadAdminOverview();
         const fb = document.getElementById('admin-panel-feedback');
         if (fb) fb.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message)}</div>`;
@@ -2089,7 +2301,10 @@ function attachEventListeners() {
           admin_note: deactivate_service ? 'Resolved and listing deactivated by admin.' : 'Dismissed by admin.',
         });
         const svcRes = await api.getServices().catch(() => null);
-        if (svcRes?.services) appState.services = svcRes.services;
+        if (svcRes?.services) {
+          appState.services = svcRes.services;
+          appState.homeServices = svcRes.services;
+        }
         await loadAdminOverview();
         const fb = document.getElementById('admin-panel-feedback');
         if (fb) fb.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message)}</div>`;
@@ -2125,27 +2340,44 @@ export function renderApp() {
   }
 
   root.innerHTML = `
-    ${renderHeader()}
-    <main id="main-content">${bodyHtml}</main>
-    ${renderFooter()}
+    <div class="servora-shell">
+      ${renderSidebar()}
+      <div class="servora-main">
+        ${renderHeader()}
+        <main id="main-content">${bodyHtml}</main>
+        ${renderFooter()}
+      </div>
+    </div>
   `;
 
   attachEventListeners();
 }
 
 async function bootstrap() {
+  document.documentElement.dataset.theme = localStorage.getItem('servora-theme') === 'dark' ? 'dark' : 'light';
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      document.getElementById('global-search-input')?.focus();
+    }
+  });
   renderApp();
   try {
-    const [health, authStatus, catRes, svcRes] = await Promise.all([
+    const [health, authStatus, catRes, svcRes, merchantRes] = await Promise.all([
       api.getHealth().catch(() => null),
       api.getAuthStatus().catch(() => null),
       api.getCategories().catch(() => null),
       api.getServices().catch(() => null),
+      api.getMerchants().catch(() => null),
     ]);
     if (health) appState.dbHealth = health;
     if (authStatus) appState.adminStatus = authStatus;
     if (catRes?.categories) appState.categories = catRes.categories;
-    if (svcRes?.services) appState.services = svcRes.services;
+    if (svcRes?.services) {
+      appState.services = svcRes.services;
+      appState.homeServices = svcRes.services;
+    }
+    if (merchantRes?.merchants) appState.merchants = merchantRes.merchants;
     renderApp();
   } catch {
     // Non-blocking initial load

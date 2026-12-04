@@ -1,90 +1,42 @@
-export const SERVICE_CATEGORIES = [
-  {
-    slug: 'home-cleaning',
-    name: 'Home Cleaning',
-    description: 'Deep kitchen, bathroom, move-out, and scheduled home upkeep.',
-    icon: 'sparkles',
-  },
-  {
-    slug: 'plumbing',
-    name: 'Plumbing',
-    description: 'Leak detection, pipe fitting, fixture replacement, and drain care.',
-    icon: 'wrench',
-  },
-  {
-    slug: 'electrical-services',
-    name: 'Electrical Services',
-    description: 'Circuit diagnostics, panel upgrades, lighting, and wiring safety.',
-    icon: 'bolt',
-  },
-  {
-    slug: 'appliance-repair',
-    name: 'Appliance Repair',
-    description: 'Washer, refrigerator, oven, and HVAC unit diagnostics and repair.',
-    icon: 'cog',
-  },
-  {
-    slug: 'beauty-wellness',
-    name: 'Beauty and Wellness',
-    description: 'At-home grooming, skincare, salon styling, and therapeutic massage.',
-    icon: 'heart',
-  },
-  {
-    slug: 'painting',
-    name: 'Painting',
-    description: 'Interior wall prep, exterior coatings, and detailed trim finishes.',
-    icon: 'brush',
-  },
-  {
-    slug: 'moving-services',
-    name: 'Moving Services',
-    description: 'Careful packing, local home relocations, and furniture transport.',
-    icon: 'truck',
-  },
-  {
-    slug: 'computer-tech-support',
-    name: 'Computer and Technical Support',
-    description: 'Workstation setup, network troubleshooting, and hardware repair.',
-    icon: 'laptop',
-  },
-  {
-    slug: 'personal-consultations',
-    name: 'Personal Consultations',
-    description: 'One-on-one home planning, tutoring, fitness, and advisory sessions.',
-    icon: 'chat',
-  },
-];
+import catalog from '../../shared/catalog.json';
+
+export const SERVICE_CATEGORIES = catalog.categories.map(({services, ...category}) => category);
+
+function catalogServiceImage(categorySlug, title) {
+  const category = catalog.categories.find((item) => item.slug === categorySlug);
+  return category?.services.find((service) => service.name === title)?.image_url || category?.image || '';
+}
 
 export const FEATURED_SHOWCASES = [
   {
     category: 'Home Cleaning',
-    city: 'Northside District',
-    title: 'Precision Residential Deep Clean',
-    provider: 'ClearSpace Home Care',
-    summary: 'Checklist-driven kitchen, bath, and living area sanitization with eco-safe supplies.',
-    startingPrice: 'From $65',
-    image: '/src/assets/images/service_home_cleaning_1796378301143.jpg',
-    alt: 'Home cleaning specialist wiping a sunlit kitchen countertop',
+    city: 'Bengaluru',
+    title: 'Full Home Cleaning',
+    provider: 'SERVORA Home Care',
+    summary: 'A detailed clean for living spaces, bedrooms, kitchens, and bathrooms.',
+    price: 1499,
+    image: catalogServiceImage('home-cleaning', 'Full Home Cleaning'),
+    alt: 'Home cleaning specialist at work in a bright home',
   },
   {
     category: 'Electrical Services',
-    city: 'Central Metro',
-    title: 'Licensed Electrical Diagnostics',
-    provider: 'VoltCraft Residential',
-    summary: 'Breaker inspection, outlet grounding checks, and residential lighting installations.',
-    startingPrice: 'From $85',
-    image: '/src/assets/images/service_electrical_repair_1796378301249.jpg',
-    alt: 'Licensed residential electrician testing an electrical circuit panel',
+    city: 'Bengaluru',
+    title: 'Wiring and Electrical Repair',
+    provider: 'SERVORA Electrical Care',
+    summary: 'Household wiring repairs and safety checks by a local professional.',
+    price: 599,
+    image: catalogServiceImage('electrical-services', 'Wiring and Electrical Repair'),
+    alt: 'Electrical service professional inspecting a household panel',
   },
   {
     category: 'Beauty and Wellness',
-    city: 'Westbrook',
-    title: 'In-Home Wellness & Care Session',
-    provider: 'Linen & Still Studio',
-    summary: 'Calm restorative skincare and therapeutic grooming delivered to your doorstep.',
-    startingPrice: 'From $75',
-    image: '/src/assets/images/service_beauty_wellness_1796378301373.jpg',
-    alt: 'Neatly folded white towels and botanical wellness supplies on stone table',
+    city: 'Bengaluru',
+    title: 'Facial and Skincare',
+    provider: 'SERVORA Beauty Care',
+    summary: 'A relaxing at-home facial and skincare session with a clear service scope.',
+    price: 999,
+    image: catalogServiceImage('beauty-wellness', 'Facial and Skincare'),
+    alt: 'At-home beauty and skincare service supplies',
   },
 ];
 

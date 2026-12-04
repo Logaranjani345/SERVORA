@@ -10,6 +10,7 @@ from models.booking import (
     weekday_for_iso_date,
 )
 from models.engagement import create_notification, sanitize_review_doc
+from models.service import service_booking_error
 from models.user import clean_text, utc_now_iso
 from routes.payments import verify_razorpay_signature, verify_test_order
 from utils.auth_middleware import require_role
@@ -78,6 +79,10 @@ def checkout_and_book():
         svc = db.services.find_one({"_id": svc_oid, "is_active": True})
         if not svc:
             return jsonify({"error": "Selected service is no longer active."}), 404
+        eligibility_merchant = db.merchants.find_one({"_id": svc.get("merchant_id")})
+        eligibility_error = service_booking_error(svc, eligibility_merchant)
+        if eligibility_error:
+            return jsonify({"error": eligibility_error}), 400
         if weekday not in svc.get("availability_days", []):
             return jsonify({"error": f"{svc['title']} is unavailable on {weekday}."}), 400
         if time_slot not in svc.get("time_slots", []):
@@ -163,6 +168,7 @@ def checkout_and_book():
             "quantity": entry["quantity"],
             "unit_price": entry["unit_price"],
             "total_amount": line_total,
+            "currency": "INR",
             "appointment_date": entry["appointment_date"],
             "appointment_time": entry["appointment_time"],
             "instructions": entry["instructions"],
@@ -256,7 +262,13 @@ def list_merchant_bookings():
     completed = sum(1 for b in bookings if b["booking_status"] == "completed")
     call_requests = sum(1 for b in bookings if b["location_assistance_status"] == "Call Requested")
     revenue = round(
-        sum(b["total_amount"] for b in bookings if b["booking_status"] in ("confirmed", "in_progress", "completed")),
+        sum(
+            b["total_amount"]
+            for b in bookings
+            if b["booking_status"] in ("confirmed", "in_progress", "completed")
+            and b["currency"] == "INR"
+            and not b["currency_review_required"]
+        ),
         2,
     )
 

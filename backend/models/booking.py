@@ -96,6 +96,8 @@ def sanitize_booking_doc(
         "quantity": int(booking_doc.get("quantity", 1)),
         "unit_price": float(booking_doc.get("unit_price", 0)),
         "total_amount": float(booking_doc.get("total_amount", 0)),
+        "currency": "INR" if booking_doc.get("currency") == "INR" else "",
+        "currency_review_required": booking_doc.get("currency_review_required") is True,
         "appointment_date": booking_doc.get("appointment_date", ""),
         "appointment_time": booking_doc.get("appointment_time", ""),
         "instructions": booking_doc.get("instructions", ""),

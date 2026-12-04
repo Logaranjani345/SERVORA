@@ -1,4 +1,4 @@
-import {escapeHtml} from './ui.js';
+import {escapeHtml, formatHistoricalAmount, formatInr} from './ui.js';
 
 export function renderAdminTabPanel(tab, adminData, loading, error) {
   if (loading && !adminData) {
@@ -229,7 +229,7 @@ export function renderAdminTabPanel(tab, adminData, loading, error) {
             <td>${escapeHtml(s.title)}</td>
             <td>${escapeHtml(s.merchant?.business_name || 'Merchant')}</td>
             <td>${escapeHtml(s.category_name || s.category_slug)}</td>
-            <td class="tabular-nums">$${escapeHtml(Number(s.price).toFixed(2))}</td>
+            <td class="tabular-nums">${escapeHtml(s.price_review_required ? 'Currency review required' : formatInr(s.price))}</td>
             <td class="tabular-nums">${s.review_count > 0 ? `${s.rating_avg.toFixed(1)} (${s.review_count})` : '—'}</td>
             <td>${s.is_active ? 'Active' : 'Inactive'}</td>
             <td>
@@ -312,7 +312,7 @@ export function renderAdminTabPanel(tab, adminData, loading, error) {
           <td>${escapeHtml(b.customer?.full_name || 'Customer')}</td>
           <td class="tabular-nums">${escapeHtml(b.appointment_date)} ${escapeHtml(b.appointment_time)}</td>
           <td style="text-transform: capitalize;">${escapeHtml(b.booking_status)}</td>
-          <td class="tabular-nums">$${escapeHtml(Number(b.total_amount).toFixed(2))}</td>
+          <td class="tabular-nums">${escapeHtml(formatHistoricalAmount(b.total_amount, b.currency_review_required))}</td>
         </tr>
       `,
         )

@@ -1,0 +1,788 @@
+{
+  "provider": "Pexels",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/",
+  "attribution_required": false,
+  "images": [
+    {
+      "category_slug": "home-cleaning",
+      "service_name": "Full Home Cleaning",
+      "image_url": "/src/assets/images/services/home-cleaning-full-home-cleaning.webp",
+      "image_alt": "A cleaner sweeping a floor in a bright home",
+      "provider": "Pexels",
+      "photo_id": "5591863",
+      "source_search_url": "https://www.pexels.com/search/full%20home%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/5591863/pexels-photo-5591863.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "home-cleaning",
+      "service_name": "Deep Cleaning",
+      "image_url": "/src/assets/images/services/home-cleaning-deep-cleaning.webp",
+      "image_alt": "A cleaner removing grease from a kitchen stove",
+      "provider": "Pexels",
+      "photo_id": "9462302",
+      "source_search_url": "https://www.pexels.com/search/deep%20home%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/9462302/pexels-photo-9462302.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "home-cleaning",
+      "service_name": "Bathroom Cleaning",
+      "image_url": "/src/assets/images/services/home-cleaning-bathroom-cleaning.webp",
+      "image_alt": "A housekeeper scrubbing a toilet bowl",
+      "provider": "Pexels",
+      "photo_id": "4239036",
+      "source_search_url": "https://www.pexels.com/search/bathroom%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/4239036/pexels-photo-4239036.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "home-cleaning",
+      "service_name": "Kitchen Cleaning",
+      "image_url": "/src/assets/images/services/home-cleaning-kitchen-cleaning.webp",
+      "image_alt": "A professional cleaning a kitchen stove",
+      "provider": "Pexels",
+      "photo_id": "7492922",
+      "source_search_url": "https://www.pexels.com/search/kitchen%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/7492922/pexels-photo-7492922.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "home-cleaning",
+      "service_name": "Sofa and Carpet Cleaning",
+      "image_url": "/src/assets/images/services/home-cleaning-sofa-and-carpet-cleaning.webp",
+      "image_alt": "A person cleaning a living room near a sofa",
+      "provider": "Pexels",
+      "photo_id": "3890165",
+      "source_search_url": "https://www.pexels.com/search/sofa%20carpet%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/3890165/pexels-photo-3890165.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "plumbing",
+      "service_name": "Tap and Faucet Repair",
+      "image_url": "/src/assets/images/services/plumbing-tap-and-faucet-repair.webp",
+      "image_alt": "A technician using a spanner on a plumbing fitting",
+      "provider": "Pexels",
+      "photo_id": "16509869",
+      "source_search_url": "https://www.pexels.com/search/faucet%20repair%20plumber/",
+      "source_image_url": "https://images.pexels.com/photos/16509869/pexels-photo-16509869.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "plumbing",
+      "service_name": "Pipe Leakage Repair",
+      "image_url": "/src/assets/images/services/plumbing-pipe-leakage-repair.webp",
+      "image_alt": "A close-up of a leaking water pipe",
+      "provider": "Pexels",
+      "photo_id": "18274115",
+      "source_search_url": "https://www.pexels.com/search/leaking%20pipe%20repair/",
+      "source_image_url": "https://images.pexels.com/photos/18274115/pexels-photo-18274115.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "plumbing",
+      "service_name": "Bathroom Plumbing",
+      "image_url": "/src/assets/images/services/plumbing-bathroom-plumbing.webp",
+      "image_alt": "Exposed household plumbing pipes on a wall",
+      "provider": "Pexels",
+      "photo_id": "8488035",
+      "source_search_url": "https://www.pexels.com/search/bathroom%20plumber%20repair/",
+      "source_image_url": "https://images.pexels.com/photos/8488035/pexels-photo-8488035.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "plumbing",
+      "service_name": "Drain Cleaning",
+      "image_url": "/src/assets/images/services/plumbing-drain-cleaning.webp",
+      "image_alt": "A gloved hand scrubbing a stainless steel sink",
+      "provider": "Pexels",
+      "photo_id": "9462312",
+      "source_search_url": "https://www.pexels.com/search/drain%20plumber%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/9462312/pexels-photo-9462312.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "plumbing",
+      "service_name": "Water Motor Repair",
+      "image_url": "/src/assets/images/services/plumbing-water-motor-repair.webp",
+      "image_alt": "A technician working on a water pump",
+      "provider": "Pexels",
+      "photo_id": "35290675",
+      "source_search_url": "https://www.pexels.com/search/water%20motor%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/35290675/pexels-photo-35290675.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "electrical-services",
+      "service_name": "Fan Installation",
+      "image_url": "/src/assets/images/services/electrical-services-fan-installation.webp",
+      "image_alt": "A ceiling fan mounted indoors",
+      "provider": "Pexels",
+      "photo_id": "38697833",
+      "source_search_url": "https://www.pexels.com/search/ceiling%20fan%20installation%20electrician/",
+      "source_image_url": "https://images.pexels.com/photos/38697833/pexels-photo-38697833.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "electrical-services",
+      "service_name": "Light Installation",
+      "image_url": "/src/assets/images/services/electrical-services-light-installation.webp",
+      "image_alt": "A worker installing a light fixture",
+      "provider": "Pexels",
+      "photo_id": "4792521",
+      "source_search_url": "https://www.pexels.com/search/electrician%20light%20installation/",
+      "source_image_url": "https://images.pexels.com/photos/4792521/pexels-photo-4792521.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "electrical-services",
+      "service_name": "Wiring and Electrical Repair",
+      "image_url": "/src/assets/images/services/electrical-services-wiring-and-electrical-repair.webp",
+      "image_alt": "An open electrical socket with exposed wires",
+      "provider": "Pexels",
+      "photo_id": "5691642",
+      "source_search_url": "https://www.pexels.com/search/house%20wiring%20electrical%20repair/",
+      "source_image_url": "https://images.pexels.com/photos/5691642/pexels-photo-5691642.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "electrical-services",
+      "service_name": "Switchboard Repair",
+      "image_url": "/src/assets/images/services/electrical-services-switchboard-repair.webp",
+      "image_alt": "A technician servicing an electrical control panel",
+      "provider": "Pexels",
+      "photo_id": "33694019",
+      "source_search_url": "https://www.pexels.com/search/switchboard%20repair%20electrician/",
+      "source_image_url": "https://images.pexels.com/photos/33694019/pexels-photo-33694019.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "electrical-services",
+      "service_name": "Inverter Installation",
+      "image_url": "/src/assets/images/services/electrical-services-inverter-installation.webp",
+      "image_alt": "An electrician installing a solar inverter",
+      "provider": "Pexels",
+      "photo_id": "38171130",
+      "source_search_url": "https://www.pexels.com/search/inverter%20installation/",
+      "source_image_url": "https://images.pexels.com/photos/38171130/pexels-photo-38171130.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "appliance-repair",
+      "service_name": "AC Service and Repair",
+      "image_url": "/src/assets/images/services/appliance-repair-ac-service-and-repair.webp",
+      "image_alt": "A technician repairing an air conditioner",
+      "provider": "Pexels",
+      "photo_id": "33671149",
+      "source_search_url": "https://www.pexels.com/search/ac%20service%20and%20repair/",
+      "source_image_url": "https://images.pexels.com/photos/33671149/pexels-photo-33671149.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "appliance-repair",
+      "service_name": "Washing Machine Repair",
+      "image_url": "/src/assets/images/services/appliance-repair-washing-machine-repair.webp",
+      "image_alt": "A repair technician working on a household appliance",
+      "provider": "Pexels",
+      "photo_id": "38190070",
+      "source_search_url": "https://www.pexels.com/search/appliance%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/38190070/pexels-photo-38190070.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "appliance-repair",
+      "service_name": "Refrigerator Repair",
+      "image_url": "/src/assets/images/services/appliance-repair-refrigerator-repair.webp",
+      "image_alt": "Technicians repairing a freezer unit",
+      "provider": "Pexels",
+      "photo_id": "32391499",
+      "source_search_url": "https://www.pexels.com/search/refrigerator%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/32391499/pexels-photo-32391499.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "appliance-repair",
+      "service_name": "TV Repair",
+      "image_url": "/src/assets/images/services/appliance-repair-tv-repair.webp",
+      "image_alt": "A technician repairing a television circuit board",
+      "provider": "Pexels",
+      "photo_id": "37492292",
+      "source_search_url": "https://www.pexels.com/search/television%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/37492292/pexels-photo-37492292.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "appliance-repair",
+      "service_name": "Microwave Repair",
+      "image_url": "/src/assets/images/services/appliance-repair-microwave-repair.webp",
+      "image_alt": "A technician repairing a microwave oven",
+      "provider": "Pexels",
+      "photo_id": "37174868",
+      "source_search_url": "https://www.pexels.com/search/microwave%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/37174868/pexels-photo-37174868.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "painting",
+      "service_name": "Interior Painting",
+      "image_url": "/src/assets/images/services/painting-interior-painting.webp",
+      "image_alt": "A painter rolling paint onto an interior wall",
+      "provider": "Pexels",
+      "photo_id": "6764282",
+      "source_search_url": "https://www.pexels.com/search/interior%20house%20painting/",
+      "source_image_url": "https://images.pexels.com/photos/6764282/pexels-photo-6764282.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "painting",
+      "service_name": "Exterior Painting",
+      "image_url": "/src/assets/images/services/painting-exterior-painting.webp",
+      "image_alt": "A painter working on an exterior window shutter",
+      "provider": "Pexels",
+      "photo_id": "14613134",
+      "source_search_url": "https://www.pexels.com/search/exterior%20house%20painting/",
+      "source_image_url": "https://images.pexels.com/photos/14613134/pexels-photo-14613134.png?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "painting",
+      "service_name": "Wall Texture Design",
+      "image_url": "/src/assets/images/services/painting-wall-texture-design.webp",
+      "image_alt": "Fresh paint being applied to an indoor wall",
+      "provider": "Pexels",
+      "photo_id": "34046207",
+      "source_search_url": "https://www.pexels.com/search/wall%20texture%20painting/",
+      "source_image_url": "https://images.pexels.com/photos/34046207/pexels-photo-34046207.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "painting",
+      "service_name": "Door and Window Painting",
+      "image_url": "/src/assets/images/services/painting-door-and-window-painting.webp",
+      "image_alt": "A worker painting a door or window",
+      "provider": "Pexels",
+      "photo_id": "14319466",
+      "source_search_url": "https://www.pexels.com/search/door%20window%20painting/",
+      "source_image_url": "https://images.pexels.com/photos/14319466/pexels-photo-14319466.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "carpentry",
+      "service_name": "Furniture Repair",
+      "image_url": "/src/assets/images/services/carpentry-furniture-repair.webp",
+      "image_alt": "A craftsman restoring wooden furniture",
+      "provider": "Pexels",
+      "photo_id": "5095271",
+      "source_search_url": "https://www.pexels.com/search/furniture%20restoration/",
+      "source_image_url": "https://images.pexels.com/photos/5095271/pexels-photo-5095271.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "carpentry",
+      "service_name": "Door Repair",
+      "image_url": "/src/assets/images/services/carpentry-door-repair.webp",
+      "image_alt": "A handyman working on doors and windows",
+      "provider": "Pexels",
+      "photo_id": "5691550",
+      "source_search_url": "https://www.pexels.com/search/door%20repair%20handyman/",
+      "source_image_url": "https://images.pexels.com/photos/5691550/pexels-photo-5691550.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "carpentry",
+      "service_name": "Wardrobe Installation",
+      "image_url": "/src/assets/images/services/carpentry-wardrobe-installation.webp",
+      "image_alt": "A spacious fitted wooden wardrobe with open shelves",
+      "provider": "Pexels",
+      "photo_id": "8146143",
+      "source_search_url": "https://www.pexels.com/search/wardrobe%20installation%20carpentry/",
+      "source_image_url": "https://images.pexels.com/photos/8146143/pexels-photo-8146143.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "carpentry",
+      "service_name": "Custom Furniture Work",
+      "image_url": "/src/assets/images/services/carpentry-custom-furniture-work.webp",
+      "image_alt": "A carpenter shaping wood in a workshop",
+      "provider": "Pexels",
+      "photo_id": "6790097",
+      "source_search_url": "https://www.pexels.com/search/custom%20woodworking/",
+      "source_image_url": "https://images.pexels.com/photos/6790097/pexels-photo-6790097.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "pest-control",
+      "service_name": "General Pest Control",
+      "image_url": "/src/assets/images/services/pest-control-general-pest-control.webp",
+      "image_alt": "A worker applying pesticide with a spray bottle",
+      "provider": "Pexels",
+      "photo_id": "4894608",
+      "source_search_url": "https://www.pexels.com/search/pest%20control%20technician%20spraying/",
+      "source_image_url": "https://images.pexels.com/photos/4894608/pexels-photo-4894608.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "pest-control",
+      "service_name": "Termite Treatment",
+      "image_url": "/src/assets/images/services/pest-control-termite-treatment.webp",
+      "image_alt": "A close-up of termites on a wooden surface",
+      "provider": "Pexels",
+      "photo_id": "18021337",
+      "source_search_url": "https://www.pexels.com/search/termite%20control%20treatment/",
+      "source_image_url": "https://images.pexels.com/photos/18021337/pexels-photo-18021337.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "pest-control",
+      "service_name": "Cockroach Control",
+      "image_url": "/src/assets/images/services/pest-control-cockroach-control.webp",
+      "image_alt": "A close-up of a cockroach",
+      "provider": "Pexels",
+      "photo_id": "11362662",
+      "source_search_url": "https://www.pexels.com/search/cockroach%20control%20pest/",
+      "source_image_url": "https://images.pexels.com/photos/11362662/pexels-photo-11362662.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "pest-control",
+      "service_name": "Mosquito Control",
+      "image_url": "/src/assets/images/services/pest-control-mosquito-control.webp",
+      "image_alt": "A close-up of a mosquito",
+      "provider": "Pexels",
+      "photo_id": "1149668",
+      "source_search_url": "https://www.pexels.com/search/mosquito%20control%20pest/",
+      "source_image_url": "https://images.pexels.com/photos/1149668/pexels-photo-1149668.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "beauty-wellness",
+      "service_name": "Home Salon Service",
+      "image_url": "/src/assets/images/services/beauty-wellness-home-salon-service.webp",
+      "image_alt": "A professional stylist working with a salon client",
+      "provider": "Pexels",
+      "photo_id": "37017390",
+      "source_search_url": "https://www.pexels.com/search/home%20salon%20service/",
+      "source_image_url": "https://images.pexels.com/photos/37017390/pexels-photo-37017390.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "beauty-wellness",
+      "service_name": "Haircut and Styling",
+      "image_url": "/src/assets/images/services/beauty-wellness-haircut-and-styling.webp",
+      "image_alt": "A stylist cutting a customer?s hair",
+      "provider": "Pexels",
+      "photo_id": "15659494",
+      "source_search_url": "https://www.pexels.com/search/haircut%20styling%20hairdresser/",
+      "source_image_url": "https://images.pexels.com/photos/15659494/pexels-photo-15659494.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "beauty-wellness",
+      "service_name": "Bridal Makeup",
+      "image_url": "/src/assets/images/services/beauty-wellness-bridal-makeup.webp",
+      "image_alt": "A makeup artist preparing a bride",
+      "provider": "Pexels",
+      "photo_id": "37710473",
+      "source_search_url": "https://www.pexels.com/search/bridal%20makeup%20artist/",
+      "source_image_url": "https://images.pexels.com/photos/37710473/pexels-photo-37710473.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "beauty-wellness",
+      "service_name": "Facial and Skincare",
+      "image_url": "/src/assets/images/services/beauty-wellness-facial-and-skincare.webp",
+      "image_alt": "A beautician applying a facial treatment",
+      "provider": "Pexels",
+      "photo_id": "12115040",
+      "source_search_url": "https://www.pexels.com/search/facial%20skincare%20esthetician/",
+      "source_image_url": "https://images.pexels.com/photos/12115040/pexels-photo-12115040.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "moving-services",
+      "service_name": "Home Shifting",
+      "image_url": "/src/assets/images/services/moving-services-home-shifting.webp",
+      "image_alt": "A mover carrying a carton box in an apartment",
+      "provider": "Pexels",
+      "photo_id": "4498126",
+      "source_search_url": "https://www.pexels.com/search/home%20moving%20services/",
+      "source_image_url": "https://images.pexels.com/photos/4498126/pexels-photo-4498126.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "moving-services",
+      "service_name": "Furniture Moving",
+      "image_url": "/src/assets/images/services/moving-services-furniture-moving.webp",
+      "image_alt": "Movers carrying a sofa together",
+      "provider": "Pexels",
+      "photo_id": "7464676",
+      "source_search_url": "https://www.pexels.com/search/furniture%20moving%20service/",
+      "source_image_url": "https://images.pexels.com/photos/7464676/pexels-photo-7464676.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "moving-services",
+      "service_name": "Packing Services",
+      "image_url": "/src/assets/images/services/moving-services-packing-services.webp",
+      "image_alt": "A person packing belongings into a carton box",
+      "provider": "Pexels",
+      "photo_id": "7203849",
+      "source_search_url": "https://www.pexels.com/search/packing%20moving%20boxes%20service/",
+      "source_image_url": "https://images.pexels.com/photos/7203849/pexels-photo-7203849.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "moving-services",
+      "service_name": "Local Transportation",
+      "image_url": "/src/assets/images/services/moving-services-local-transportation.webp",
+      "image_alt": "A delivery truck on an urban street",
+      "provider": "Pexels",
+      "photo_id": "37048214",
+      "source_search_url": "https://www.pexels.com/search/local%20transportation%20delivery/",
+      "source_image_url": "https://images.pexels.com/photos/37048214/pexels-photo-37048214.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "vehicle-services",
+      "service_name": "Two-Wheeler Service",
+      "image_url": "/src/assets/images/services/vehicle-services-two-wheeler-service.webp",
+      "image_alt": "A mechanic inspecting a motorcycle in a workshop",
+      "provider": "Pexels",
+      "photo_id": "3822840",
+      "source_search_url": "https://www.pexels.com/search/motorcycle%20mechanic%20service/",
+      "source_image_url": "https://images.pexels.com/photos/3822840/pexels-photo-3822840.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "vehicle-services",
+      "service_name": "Car General Service",
+      "image_url": "/src/assets/images/services/vehicle-services-car-general-service.webp",
+      "image_alt": "A mechanic repairing a vehicle in a garage",
+      "provider": "Pexels",
+      "photo_id": "8986105",
+      "source_search_url": "https://www.pexels.com/search/car%20mechanic%20general%20service/",
+      "source_image_url": "https://images.pexels.com/photos/8986105/pexels-photo-8986105.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "vehicle-services",
+      "service_name": "Car Washing",
+      "image_url": "/src/assets/images/services/vehicle-services-car-washing.webp",
+      "image_alt": "A car being washed at a modern car wash",
+      "provider": "Pexels",
+      "photo_id": "29922284",
+      "source_search_url": "https://www.pexels.com/search/car%20washing%20service/",
+      "source_image_url": "https://images.pexels.com/photos/29922284/pexels-photo-29922284.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "vehicle-services",
+      "service_name": "Battery Assistance",
+      "image_url": "/src/assets/images/services/vehicle-services-battery-assistance.webp",
+      "image_alt": "A car battery connected to jumper cables",
+      "provider": "Pexels",
+      "photo_id": "32282233",
+      "source_search_url": "https://www.pexels.com/search/car%20battery%20assistance/",
+      "source_image_url": "https://images.pexels.com/photos/32282233/pexels-photo-32282233.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "gardening",
+      "service_name": "Garden Maintenance",
+      "image_url": "/src/assets/images/services/gardening-garden-maintenance.webp",
+      "image_alt": "A gardener trimming hedges in a garden",
+      "provider": "Pexels",
+      "photo_id": "32427439",
+      "source_search_url": "https://www.pexels.com/search/gardener%20garden%20maintenance/",
+      "source_image_url": "https://images.pexels.com/photos/32427439/pexels-photo-32427439.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "gardening",
+      "service_name": "Plant Care",
+      "image_url": "/src/assets/images/services/gardening-plant-care.webp",
+      "image_alt": "A person tending indoor potted plants",
+      "provider": "Pexels",
+      "photo_id": "4505177",
+      "source_search_url": "https://www.pexels.com/search/plant%20care%20gardener/",
+      "source_image_url": "https://images.pexels.com/photos/4505177/pexels-photo-4505177.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "gardening",
+      "service_name": "Lawn Cleaning",
+      "image_url": "/src/assets/images/services/gardening-lawn-cleaning.webp",
+      "image_alt": "A person cutting grass with a lawn mower",
+      "provider": "Pexels",
+      "photo_id": "6728925",
+      "source_search_url": "https://www.pexels.com/search/lawn%20mowing%20cleaning/",
+      "source_image_url": "https://images.pexels.com/photos/6728925/pexels-photo-6728925.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "gardening",
+      "service_name": "Garden Setup",
+      "image_url": "/src/assets/images/services/gardening-garden-setup.webp",
+      "image_alt": "Gardening tools and a wheelbarrow in a backyard",
+      "provider": "Pexels",
+      "photo_id": "37397107",
+      "source_search_url": "https://www.pexels.com/search/garden%20landscaping%20setup/",
+      "source_image_url": "https://images.pexels.com/photos/37397107/pexels-photo-37397107.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "computer-tech-support",
+      "service_name": "Laptop Repair",
+      "image_url": "/src/assets/images/services/computer-tech-support-laptop-repair.webp",
+      "image_alt": "A technician repairing a laptop in a workshop",
+      "provider": "Pexels",
+      "photo_id": "33531806",
+      "source_search_url": "https://www.pexels.com/search/laptop%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/33531806/pexels-photo-33531806.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "computer-tech-support",
+      "service_name": "Desktop Repair",
+      "image_url": "/src/assets/images/services/computer-tech-support-desktop-repair.webp",
+      "image_alt": "A technician repairing a desktop computer",
+      "provider": "Pexels",
+      "photo_id": "10558599",
+      "source_search_url": "https://www.pexels.com/search/desktop%20computer%20repair%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/10558599/pexels-photo-10558599.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "computer-tech-support",
+      "service_name": "Software Installation",
+      "image_url": "/src/assets/images/services/computer-tech-support-software-installation.webp",
+      "image_alt": "A computer screen showing a software interface",
+      "provider": "Pexels",
+      "photo_id": "40653531",
+      "source_search_url": "https://www.pexels.com/search/software%20installation%20computer/",
+      "source_image_url": "https://images.pexels.com/photos/40653531/pexels-photo-40653531.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "computer-tech-support",
+      "service_name": "Wi-Fi and Network Setup",
+      "image_url": "/src/assets/images/services/computer-tech-support-wi-fi-and-network-setup.webp",
+      "image_alt": "A technician working with network cables",
+      "provider": "Pexels",
+      "photo_id": "38246354",
+      "source_search_url": "https://www.pexels.com/search/wifi%20network%20setup%20technician/",
+      "source_image_url": "https://images.pexels.com/photos/38246354/pexels-photo-38246354.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "personal-consultations",
+      "service_name": "School Subject Tuition",
+      "image_url": "/src/assets/images/services/personal-consultations-school-subject-tuition.webp",
+      "image_alt": "A tutor explaining a lesson to a student",
+      "provider": "Pexels",
+      "photo_id": "4173338",
+      "source_search_url": "https://www.pexels.com/search/school%20teacher%20tutoring%20student/",
+      "source_image_url": "https://images.pexels.com/photos/4173338/pexels-photo-4173338.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "personal-consultations",
+      "service_name": "Mathematics Tuition",
+      "image_url": "/src/assets/images/services/personal-consultations-mathematics-tuition.webp",
+      "image_alt": "A tutor teaching a student beside a chalkboard",
+      "provider": "Pexels",
+      "photo_id": "6282027",
+      "source_search_url": "https://www.pexels.com/search/mathematics%20tutor%20teaching/",
+      "source_image_url": "https://images.pexels.com/photos/6282027/pexels-photo-6282027.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "personal-consultations",
+      "service_name": "Computer Programming Tuition",
+      "image_url": "/src/assets/images/services/personal-consultations-computer-programming-tuition.webp",
+      "image_alt": "Developers working together on software programming",
+      "provider": "Pexels",
+      "photo_id": "12899191",
+      "source_search_url": "https://www.pexels.com/search/computer%20programming%20tutor/",
+      "source_image_url": "https://images.pexels.com/photos/12899191/pexels-photo-12899191.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "personal-consultations",
+      "service_name": "Online Tutoring",
+      "image_url": "/src/assets/images/services/personal-consultations-online-tutoring.webp",
+      "image_alt": "A student learning with an online tutor",
+      "provider": "Pexels",
+      "photo_id": "5905712",
+      "source_search_url": "https://www.pexels.com/search/online%20tutoring%20video%20call/",
+      "source_image_url": "https://images.pexels.com/photos/5905712/pexels-photo-5905712.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "photography",
+      "service_name": "Event Photography",
+      "image_url": "/src/assets/images/services/photography-event-photography.webp",
+      "image_alt": "Photographers capturing moments at an event",
+      "provider": "Pexels",
+      "photo_id": "32957317",
+      "source_search_url": "https://www.pexels.com/search/event%20photographer/",
+      "source_image_url": "https://images.pexels.com/photos/32957317/pexels-photo-32957317.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "photography",
+      "service_name": "Birthday Photography",
+      "image_url": "/src/assets/images/services/photography-birthday-photography.webp",
+      "image_alt": "A photographer holding a camera at an event",
+      "provider": "Pexels",
+      "photo_id": "13521541",
+      "source_search_url": "https://www.pexels.com/search/birthday%20photographer/",
+      "source_image_url": "https://images.pexels.com/photos/13521541/pexels-photo-13521541.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "photography",
+      "service_name": "Product Photography",
+      "image_url": "/src/assets/images/services/photography-product-photography.webp",
+      "image_alt": "A photographer setting up a product shoot in a studio",
+      "provider": "Pexels",
+      "photo_id": "32620372",
+      "source_search_url": "https://www.pexels.com/search/product%20photographer%20studio/",
+      "source_image_url": "https://images.pexels.com/photos/32620372/pexels-photo-32620372.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "photography",
+      "service_name": "Portrait Photography",
+      "image_url": "/src/assets/images/services/photography-portrait-photography.webp",
+      "image_alt": "A portrait photographer holding a camera",
+      "provider": "Pexels",
+      "photo_id": "39283772",
+      "source_search_url": "https://www.pexels.com/search/portrait%20photographer/",
+      "source_image_url": "https://images.pexels.com/photos/39283772/pexels-photo-39283772.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "General Physician Consultation",
+      "image_url": "/src/assets/images/services/healthcare-services-general-physician-consultation.webp",
+      "image_alt": "A doctor speaking with a patient during consultation",
+      "provider": "Pexels",
+      "photo_id": "8376266",
+      "source_search_url": "https://www.pexels.com/search/doctor%20home%20consultation/",
+      "source_image_url": "https://images.pexels.com/photos/8376266/pexels-photo-8376266.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Nurse at Home",
+      "image_url": "/src/assets/images/services/healthcare-services-nurse-at-home.webp",
+      "image_alt": "A nurse checking a patient?s vital signs at home",
+      "provider": "Pexels",
+      "photo_id": "7345476",
+      "source_search_url": "https://www.pexels.com/search/nurse%20at%20home%20care/",
+      "source_image_url": "https://images.pexels.com/photos/7345476/pexels-photo-7345476.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Physiotherapy at Home",
+      "image_url": "/src/assets/images/services/healthcare-services-physiotherapy-at-home.webp",
+      "image_alt": "A physiotherapist examining a patient",
+      "provider": "Pexels",
+      "photo_id": "20860610",
+      "source_search_url": "https://www.pexels.com/search/physiotherapist%20assisting%20patient/",
+      "source_image_url": "https://images.pexels.com/photos/20860610/pexels-photo-20860610.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Elderly Care Assistance",
+      "image_url": "/src/assets/images/services/healthcare-services-elderly-care-assistance.webp",
+      "image_alt": "A caregiver assisting an older adult",
+      "provider": "Pexels",
+      "photo_id": "34328480",
+      "source_search_url": "https://www.pexels.com/search/elderly%20care%20assistance/",
+      "source_image_url": "https://images.pexels.com/photos/34328480/pexels-photo-34328480.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Post-Surgery Care",
+      "image_url": "/src/assets/images/services/healthcare-services-post-surgery-care.webp",
+      "image_alt": "A home-care professional assisting a recovering patient",
+      "provider": "Pexels",
+      "photo_id": "4586993",
+      "source_search_url": "https://www.pexels.com/search/post-surgery%20home%20care%20nurse/",
+      "source_image_url": "https://images.pexels.com/photos/4586993/pexels-photo-4586993.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Blood Sample Collection at Home",
+      "image_url": "/src/assets/images/services/healthcare-services-blood-sample-collection-at-home.webp",
+      "image_alt": "A healthcare professional collecting a blood sample",
+      "provider": "Pexels",
+      "photo_id": "5206977",
+      "source_search_url": "https://www.pexels.com/search/blood%20sample%20collection%20nurse/",
+      "source_image_url": "https://images.pexels.com/photos/5206977/pexels-photo-5206977.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Medical Attendant Services",
+      "image_url": "/src/assets/images/services/healthcare-services-medical-attendant-services.webp",
+      "image_alt": "A family caregiver checking a patient?s blood pressure",
+      "provider": "Pexels",
+      "photo_id": "7446757",
+      "source_search_url": "https://www.pexels.com/search/medical%20attendant%20home%20care/",
+      "source_image_url": "https://images.pexels.com/photos/7446757/pexels-photo-7446757.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "healthcare-services",
+      "service_name": "Basic Health Checkup Booking",
+      "image_url": "/src/assets/images/services/healthcare-services-basic-health-checkup-booking.webp",
+      "image_alt": "A doctor examining a patient during a health checkup",
+      "provider": "Pexels",
+      "photo_id": "5998441",
+      "source_search_url": "https://www.pexels.com/search/health%20checkup%20doctor%20appointment/",
+      "source_image_url": "https://images.pexels.com/photos/5998441/pexels-photo-5998441.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Birthday Party Planning",
+      "image_url": "/src/assets/images/services/events-and-celebrations-birthday-party-planning.webp",
+      "image_alt": "A decorated indoor birthday party with balloons and cake",
+      "provider": "Pexels",
+      "photo_id": "36704177",
+      "source_search_url": "https://www.pexels.com/search/birthday%20party%20planner%20decoration/",
+      "source_image_url": "https://images.pexels.com/photos/36704177/pexels-photo-36704177.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Wedding Planning",
+      "image_url": "/src/assets/images/services/events-and-celebrations-wedding-planning.webp",
+      "image_alt": "An outdoor wedding ceremony arranged with floral decor",
+      "provider": "Pexels",
+      "photo_id": "37828118",
+      "source_search_url": "https://www.pexels.com/search/wedding%20planning%20venue/",
+      "source_image_url": "https://images.pexels.com/photos/37828118/pexels-photo-37828118.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Event Decoration",
+      "image_url": "/src/assets/images/services/events-and-celebrations-event-decoration.webp",
+      "image_alt": "An elegant indoor event reception setup",
+      "provider": "Pexels",
+      "photo_id": "35985211",
+      "source_search_url": "https://www.pexels.com/search/event%20decoration%20setup/",
+      "source_image_url": "https://images.pexels.com/photos/35985211/pexels-photo-35985211.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Catering Services",
+      "image_url": "/src/assets/images/services/events-and-celebrations-catering-services.webp",
+      "image_alt": "Catering trays prepared for an event",
+      "provider": "Pexels",
+      "photo_id": "34321369",
+      "source_search_url": "https://www.pexels.com/search/catering%20services%20event/",
+      "source_image_url": "https://images.pexels.com/photos/34321369/pexels-photo-34321369.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Photography and Videography",
+      "image_url": "/src/assets/images/services/events-and-celebrations-photography-and-videography.webp",
+      "image_alt": "A videographer filming an event with a stabilizer",
+      "provider": "Pexels",
+      "photo_id": "39381023",
+      "source_search_url": "https://www.pexels.com/search/event%20photographer%20videographer/",
+      "source_image_url": "https://images.pexels.com/photos/39381023/pexels-photo-39381023.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "DJ and Music Services",
+      "image_url": "/src/assets/images/services/events-and-celebrations-dj-and-music-services.webp",
+      "image_alt": "A DJ performing at a lively event",
+      "provider": "Pexels",
+      "photo_id": "10781266",
+      "source_search_url": "https://www.pexels.com/search/dj%20music%20event/",
+      "source_image_url": "https://images.pexels.com/photos/10781266/pexels-photo-10781266.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Corporate Event Management",
+      "image_url": "/src/assets/images/services/events-and-celebrations-corporate-event-management.webp",
+      "image_alt": "A conference room set up for a professional meeting",
+      "provider": "Pexels",
+      "photo_id": "6949886",
+      "source_search_url": "https://www.pexels.com/search/corporate%20event%20management/",
+      "source_image_url": "https://images.pexels.com/photos/6949886/pexels-photo-6949886.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Balloon Decoration",
+      "image_url": "/src/assets/images/services/events-and-celebrations-balloon-decoration.webp",
+      "image_alt": "A birthday setup decorated with balloons and a banner",
+      "provider": "Pexels",
+      "photo_id": "7600328",
+      "source_search_url": "https://www.pexels.com/search/balloon%20decoration%20birthday/",
+      "source_image_url": "https://images.pexels.com/photos/7600328/pexels-photo-7600328.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Stage and Lighting Setup",
+      "image_url": "/src/assets/images/services/events-and-celebrations-stage-and-lighting-setup.webp",
+      "image_alt": "An outdoor stage with a professional lighting setup",
+      "provider": "Pexels",
+      "photo_id": "12787862",
+      "source_search_url": "https://www.pexels.com/search/event%20stage%20lighting%20setup/",
+      "source_image_url": "https://images.pexels.com/photos/12787862/pexels-photo-12787862.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    },
+    {
+      "category_slug": "events-and-celebrations",
+      "service_name": "Venue Booking Assistance",
+      "image_url": "/src/assets/images/services/events-and-celebrations-venue-booking-assistance.webp",
+      "image_alt": "An empty event venue prepared before a celebration",
+      "provider": "Pexels",
+      "photo_id": "17001844",
+      "source_search_url": "https://www.pexels.com/search/event%20venue%20booking/",
+      "source_image_url": "https://images.pexels.com/photos/17001844/pexels-photo-17001844.jpeg?auto=compress&cs=tinysrgb&w=960&fm=webp"
+    }
+  ]
+}

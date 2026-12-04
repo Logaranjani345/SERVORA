@@ -86,6 +86,64 @@ def admin_overview():
     ), 200
 
 
+@admin_bp.patch("/merchants/<merchant_id>/healthcare-credentials")
+@require_role("admin")
+def review_healthcare_credentials(merchant_id: str):
+    db = get_db()
+    if db is None:
+        return jsonify({"error": "Database unavailable."}), 503
+    try:
+        merchant_oid = ObjectId(merchant_id)
+    except Exception:
+        return jsonify({"error": "Invalid merchant identifier."}), 400
+
+    data = request.get_json(silent=True) or {}
+    verified = data.get("verified")
+    if not isinstance(verified, bool):
+        return jsonify({"error": "Set verified to true or false."}), 400
+
+    credentials = []
+    if verified:
+        raw_credentials = data.get("professional_credentials")
+        if not isinstance(raw_credentials, list) or not raw_credentials or len(raw_credentials) > 10:
+            return jsonify({"error": "At least one professional credential is required for verification."}), 400
+        for raw in raw_credentials:
+            if not isinstance(raw, dict):
+                return jsonify({"error": "Each credential must include a name and issuing body."}), 400
+            name = clean_text(raw.get("name"), 120)
+            issuing_body = clean_text(raw.get("issuing_body"), 160)
+            if len(name) < 2 or len(issuing_body) < 2:
+                return jsonify(
+                    {"error": "Credential name and issuing body must each be at least 2 characters."}
+                ), 400
+            credentials.append({"name": name, "issuing_body": issuing_body})
+
+    merchant = db.merchants.find_one({"_id": merchant_oid})
+    if not merchant:
+        return jsonify({"error": "Merchant profile not found."}), 404
+    now = utc_now_iso()
+    db.merchants.update_one(
+        {"_id": merchant_oid},
+        {
+            "$set": {
+                "healthcare_credentials_verified": verified,
+                "professional_credentials": credentials if verified else [],
+                "healthcare_credentials_verified_at": now if verified else None,
+                "updated_at": now,
+            }
+        },
+    )
+    return jsonify(
+        {
+            "message": (
+                "Healthcare credentials verified by an administrator."
+                if verified
+                else "Healthcare credential verification has been revoked."
+            )
+        }
+    ), 200
+
+
 @admin_bp.patch("/users/<user_id>/status")
 @require_role("admin")
 def toggle_user_status(user_id: str):

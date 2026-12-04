@@ -59,114 +59,193 @@ def ensure_indexes(db: Database) -> None:
     db.reviews.create_index([("service_id", ASCENDING)], name="idx_review_service")
     db.notifications.create_index([("user_id", ASCENDING), ("created_at", ASCENDING)], name="idx_notif_user")
     db.reports.create_index([("status", ASCENDING)], name="idx_report_status")
+    db.event_enquiries.create_index([("merchant_id", ASCENDING), ("created_at", ASCENDING)], name="idx_event_enquiry_merchant")
+    db.event_enquiries.create_index([("customer_id", ASCENDING), ("created_at", ASCENDING)], name="idx_event_enquiry_customer")
     seed_marketplace_defaults(db)
 
 
 def seed_marketplace_defaults(db: Database) -> None:
     """Seed core categories and initial public catalog items if collections are empty."""
-    from models.service import DEFAULT_CATEGORIES
+    from models.service import DEFAULT_CATEGORIES, SERVICE_CATALOG
     from models.user import utc_now_iso
 
     now = utc_now_iso()
-    if db.categories.count_documents({}, limit=1) == 0:
-        for cat in DEFAULT_CATEGORIES:
-            db.categories.update_one(
-                {"slug": cat["slug"]},
-                {"$setOnInsert": {**cat, "created_at": now, "updated_at": now}},
-                upsert=True,
+    for category in DEFAULT_CATEGORIES:
+        db.categories.update_one(
+            {"slug": category["slug"]},
+            {
+                "$set": {
+                    "name": category["name"],
+                    "description": category["description"],
+                    "icon": category["icon"],
+                    "updated_at": now,
+                },
+                "$setOnInsert": {"is_active": True, "created_at": now},
+            },
+            upsert=True,
+        )
+
+    legacy_targets = {
+        "Deep Kitchen & Living Space Clean": ("home-cleaning", "Deep Cleaning"),
+        "Home Circuit & Panel Safety Inspection": ("electrical-services", "Wiring and Electrical Repair"),
+        "Restorative At-Home Facial & Scalp Care": ("beauty-wellness", "Facial and Skincare"),
+    }
+    for service in db.services.find():
+        target = legacy_targets.get(service.get("title", ""))
+        merchant = db.merchants.find_one({"_id": service.get("merchant_id")})
+        if target and merchant and not merchant.get("user_id"):
+            category = next((item for item in SERVICE_CATALOG["categories"] if item["slug"] == target[0]), None)
+            catalog_item = next((item for item in category["services"] if item["name"] == target[1]), None) if category else None
+            if category and catalog_item:
+                title = catalog_item["name"]
+                db.services.update_one(
+                    {"_id": service["_id"]},
+                    {
+                        "$set": {
+                            "title": title,
+                            "category_slug": category["slug"],
+                            "category_name": category["name"],
+                            "short_description": f"{title} from local professionals in {SERVICE_CATALOG['service_area']}.",
+                            "description": f"{category['description']} This {title.lower()} package is offered in {SERVICE_CATALOG['service_area']}. Confirm the scope and materials with the provider before work begins.",
+                            "price": catalog_item["price_inr"],
+                            "currency": "INR",
+                            "pricing_type": "fixed",
+                            "price_review_required": False,
+                            "duration_minutes": catalog_item["duration_minutes"],
+                            "service_area": SERVICE_CATALOG["service_area"],
+                            "image_url": catalog_item["image_url"],
+                            "image_alt": catalog_item["image_alt"],
+                            "images": [catalog_item["image_url"]],
+                            "updated_at": now,
+                        }
+                    },
+                )
+                db.merchants.update_one(
+                    {"_id": merchant["_id"]},
+                    {"$set": {"catalog_category_slug": category["slug"], "service_area": SERVICE_CATALOG["service_area"]}},
+                )
+                continue
+        if service.get("currency") != "INR" and service.get("price_review_required") is not True:
+            db.services.update_one(
+                {"_id": service["_id"]},
+                {"$set": {"price_review_required": True}},
             )
 
-    if db.services.count_documents({}, limit=1) == 0 and db.merchants.count_documents({}, limit=1) == 0:
-        catalog_merchants = [
-            {
-                "business_name": "ClearSpace Home Care",
-                "primary_category": "Home Cleaning",
-                "service_area": "Austin North & Central",
-                "bio": "Checklist-driven residential cleaning teams using eco-safe products.",
-                "profile_image": "/src/assets/images/service_home_cleaning_1796378301143.jpg",
-                "is_verified": True,
-                "services": [
-                    {
-                        "title": "Deep Kitchen & Living Space Clean",
-                        "category_slug": "home-cleaning",
-                        "category_name": "Home Cleaning",
-                        "short_description": "Thorough sanitization of countertops, appliances, floors, and bathrooms.",
-                        "description": "Complete residential deep clean covering kitchen degreasing, bath descaling, baseboard wiping, and floor vacuuming/mopping with non-toxic supplies.",
-                        "price": 75.0,
-                        "duration_minutes": 120,
-                        "service_area": "Austin North & Central",
-                        "availability_days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-                        "time_slots": ["09:00", "11:30", "14:00", "16:30"],
-                        "images": ["/src/assets/images/service_home_cleaning_1796378301143.jpg"],
-                        "rating_avg": 4.9,
-                        "review_count": 28,
-                    }
-                ],
-            },
-            {
-                "business_name": "VoltCraft Residential",
-                "primary_category": "Electrical Services",
-                "service_area": "Central Metro & Southside",
-                "bio": "Licensed residential electricians specializing in diagnostics and safe installations.",
-                "profile_image": "/src/assets/images/service_electrical_repair_1796378301249.jpg",
-                "is_verified": True,
-                "services": [
-                    {
-                        "title": "Home Circuit & Panel Safety Inspection",
-                        "category_slug": "electrical-services",
-                        "category_name": "Electrical Services",
-                        "short_description": "Multimeter load testing, breaker checks, and GFCI outlet verification.",
-                        "description": "Full diagnostic inspection of residential electrical panels, tripping breakers, and outlet grounding performed by a licensed technician.",
-                        "price": 90.0,
-                        "duration_minutes": 90,
-                        "service_area": "Central Metro & Southside",
-                        "availability_days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
-                        "time_slots": ["08:30", "10:30", "13:30", "15:30"],
-                        "images": ["/src/assets/images/service_electrical_repair_1796378301249.jpg"],
-                        "rating_avg": 4.8,
-                        "review_count": 19,
-                    }
-                ],
-            },
-            {
-                "business_name": "Linen & Still Studio",
-                "primary_category": "Beauty and Wellness",
-                "service_area": "Westbrook & Downtown",
-                "bio": "Calm in-home skincare, facial treatments, and restorative grooming sessions.",
-                "profile_image": "/src/assets/images/service_beauty_wellness_1796378301373.jpg",
-                "is_verified": True,
-                "services": [
-                    {
-                        "title": "Restorative At-Home Facial & Scalp Care",
-                        "category_slug": "beauty-wellness",
-                        "category_name": "Beauty and Wellness",
-                        "short_description": "Botanical skincare ritual brought directly to your home with fresh linens.",
-                        "description": "60-minute customized facial cleansing, botanical hydration mask, and stress-relief massage performed in your home.",
-                        "price": 80.0,
-                        "duration_minutes": 60,
-                        "service_area": "Westbrook & Downtown",
-                        "availability_days": ["Wed", "Thu", "Fri", "Sat", "Sun"],
-                        "time_slots": ["10:00", "12:00", "15:00", "17:30"],
-                        "images": ["/src/assets/images/service_beauty_wellness_1796378301373.jpg"],
-                        "rating_avg": 4.9,
-                        "review_count": 34,
-                    }
-                ],
-            },
+    db.bookings.update_many(
+        {"currency": {"$ne": "INR"}, "currency_review_required": {"$ne": True}},
+        {"$set": {"currency_review_required": True}},
+    )
+    db.payments.update_many(
+        {"currency": {"$ne": "INR"}, "currency_review_required": {"$ne": True}},
+        {"$set": {"currency_review_required": True}},
+    )
+
+    merchants_by_category = {
+        merchant.get("catalog_category_slug"): merchant
+        for merchant in db.merchants.find({"user_id": None, "catalog_category_slug": {"$exists": True}})
+    }
+    service_keys = {
+        (service.get("category_slug"), service.get("title"))
+        for service in db.services.find({}, {"category_slug": 1, "title": 1})
+    }
+    for category in SERVICE_CATALOG["categories"]:
+        merchant = merchants_by_category.get(category["slug"])
+        missing_items = [
+            item for item in category["services"]
+            if (category["slug"], item["name"]) not in service_keys
         ]
-        for entry in catalog_merchants:
-            svcs = entry.pop("services")
-            m_res = db.merchants.insert_one({**entry, "user_id": None, "created_at": now, "updated_at": now})
-            for svc in svcs:
-                db.services.insert_one(
-                    {
-                        **svc,
-                        "merchant_id": m_res.inserted_id,
-                        "is_active": True,
-                        "created_at": now,
-                        "updated_at": now,
-                    }
+        if not merchant and missing_items:
+            merchant_result = db.merchants.insert_one(
+                {
+                    "user_id": None,
+                    "business_name": f"Sample {category['name']} Provider",
+                    "primary_category": category["name"],
+                    "service_area": SERVICE_CATALOG["service_area"],
+                    "bio": f"Sample marketplace listing for {category['name'].lower()} in {SERVICE_CATALOG['service_area']}.",
+                    "profile_image": category["image"],
+                    "is_verified": False,
+                    "healthcare_credentials_verified": False,
+                    "catalog_category_slug": category["slug"],
+                    "created_at": now,
+                    "updated_at": now,
+                }
+            )
+            merchant = {"_id": merchant_result.inserted_id}
+            merchants_by_category[category["slug"]] = merchant
+        if not merchant:
+            continue
+        for item in category["services"]:
+            service_key = (category["slug"], item["name"])
+            existing_demo_service = db.services.find_one(
+                {
+                    "merchant_id": merchant["_id"],
+                    "category_slug": category["slug"],
+                    "title": item["name"],
+                }
+            )
+            if existing_demo_service:
+                if (
+                    existing_demo_service.get("image_url") != item["image_url"]
+                    or not existing_demo_service.get("images")
+                    or existing_demo_service["images"][0] != item["image_url"]
+                ):
+                    db.services.update_one(
+                        {"_id": existing_demo_service["_id"]},
+                        {
+                            "$set": {
+                                "image_url": item["image_url"],
+                                "image_alt": item["image_alt"],
+                                "images": [item["image_url"]],
+                                "updated_at": now,
+                            }
+                        },
+                    )
+                continue
+            if service_key in service_keys:
+                continue
+            title = item["name"]
+            if category["slug"] == "healthcare-services":
+                description = (
+                    f"{title} is a non-emergency, at-home healthcare service. Provider qualifications must be "
+                    "verified by SERVORA before appointment requests are accepted. This listing is not for emergency care."
                 )
+            elif category["slug"] == "events-and-celebrations":
+                description = (
+                    f"{title} package in {SERVICE_CATALOG['service_area']}. This indicative starting price is not a final quote; "
+                    "share your event date, location, guest count, and requirements to request final pricing."
+                )
+            else:
+                description = (
+                    f"{category['description']} This {title.lower()} package is offered in {SERVICE_CATALOG['service_area']}. "
+                    "Confirm the scope and any material costs with the provider before work begins."
+                )
+            db.services.insert_one(
+                {
+                    "merchant_id": merchant["_id"],
+                    "title": title,
+                    "category_slug": category["slug"],
+                    "category_name": category["name"],
+                    "short_description": f"{title} from local professionals in {SERVICE_CATALOG['service_area']}.",
+                    "description": description,
+                    "price": item["price_inr"],
+                    "currency": "INR",
+                    "pricing_type": "quote" if category["slug"] == "events-and-celebrations" else "fixed",
+                    "price_review_required": False,
+                    "duration_minutes": item["duration_minutes"],
+                    "service_area": SERVICE_CATALOG["service_area"],
+                    "availability_days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                    "time_slots": ["09:00", "11:00", "14:00", "16:00"],
+                    "image_url": item["image_url"],
+                    "image_alt": item["image_alt"],
+                    "images": [item["image_url"]],
+                    "rating_avg": 0.0,
+                    "review_count": 0,
+                    "is_active": True,
+                    "created_at": now,
+                    "updated_at": now,
+                }
+            )
+            service_keys.add(service_key)
 
 
 def check_db_health() -> dict:

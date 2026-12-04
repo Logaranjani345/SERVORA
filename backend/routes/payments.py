@@ -9,6 +9,7 @@ from flask import Blueprint, g, jsonify, request
 from config import Config
 from database import get_db
 from models.booking import weekday_for_iso_date
+from models.service import service_booking_error
 from models.user import clean_text, utc_now_iso
 from utils.auth_middleware import require_role
 
@@ -71,6 +72,10 @@ def create_payment_order():
         svc = db.services.find_one({"_id": svc_oid, "is_active": True})
         if not svc:
             return jsonify({"error": "One of the selected services is unavailable."}), 404
+        merchant = db.merchants.find_one({"_id": svc.get("merchant_id")})
+        eligibility_error = service_booking_error(svc, merchant)
+        if eligibility_error:
+            return jsonify({"error": eligibility_error}), 400
         if weekday not in svc.get("availability_days", []):
             return jsonify({"error": f"{svc['title']} is not available on {weekday}."}), 400
         if time_slot not in svc.get("time_slots", []):
@@ -123,6 +128,7 @@ def create_payment_order():
                         "customer_id": ObjectId(g.current_user["sub"]),
                         "amount": total_amount,
                         "amount_cents": amount_cents,
+                        "currency": "INR",
                         "mode": "razorpay-test",
                         "status": "created",
                         "created_at": now,
@@ -151,6 +157,7 @@ def create_payment_order():
             "customer_id": ObjectId(g.current_user["sub"]),
             "amount": total_amount,
             "amount_cents": amount_cents,
+            "currency": "INR",
             "mode": "test-checkout",
             "status": "created",
             "created_at": now,
@@ -164,7 +171,7 @@ def create_payment_order():
             "platform_fee": platform_fee,
             "total_amount": total_amount,
             "amount_cents": amount_cents,
-            "currency": "USD",
+            "currency": "INR",
             "mode": "test-checkout",
         }
     ), 201

@@ -31,7 +31,7 @@ def list_services():
     cat_map = {c["slug"]: c for c in db.categories.find()}
     merchant_map = {str(m["_id"]): m for m in db.merchants.find()}
 
-    query: dict = {"is_active": True}
+    query: dict = {"is_active": True, "price_review_required": {"$ne": True}}
     if category and category != "all":
         query["category_slug"] = category
     if merchant_id:
@@ -120,7 +120,7 @@ def get_service_detail(service_id: str):
         return jsonify({"error": "Invalid service identifier."}), 400
 
     svc = db.services.find_one({"_id": svc_oid})
-    if not svc:
+    if not svc or svc.get("price_review_required") is True:
         return jsonify({"error": "Service not found."}), 404
 
     merchant_doc = db.merchants.find_one({"_id": svc.get("merchant_id")})
@@ -206,6 +206,15 @@ def update_service(service_id: str):
     cleaned, error = validate_service_payload(data, partial=True)
     if error or cleaned is None:
         return jsonify({"error": error or "Invalid service update."}), 400
+    if existing.get("price_review_required") is True and "price" not in cleaned:
+        return jsonify({"error": "Confirm this legacy service price in INR before making it active."}), 400
+
+    next_category = cleaned.get("category_slug", existing.get("category_slug", ""))
+    next_pricing = cleaned.get("pricing_type", existing.get("pricing_type", "fixed"))
+    if (next_category == "events-and-celebrations") != (next_pricing == "quote"):
+        return jsonify(
+            {"error": "Event services must use quote pricing; other categories must use fixed pricing."}
+        ), 400
 
     if "category_slug" in cleaned:
         category_doc = db.categories.find_one({"slug": cleaned["category_slug"], "is_active": True})
