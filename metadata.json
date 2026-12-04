@@ -1,0 +1,6 @@
+{
+  "name": "SERVORA",
+  "description": "Services, closer to you. A multi-merchant service marketplace connecting customers with trusted local professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

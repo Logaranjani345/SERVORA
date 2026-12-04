@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.servora_dev_db.json
+backend/__pycache__/
+backend/**/__pycache__/
+backend/venv/
+*.pyc
+uploads/
