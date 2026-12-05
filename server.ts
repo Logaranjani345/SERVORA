@@ -98,6 +98,7 @@ interface ServiceRecord {
   time_slots: string[];
   images: string[];
   image_url?: string;
+  animation_url?: string;
   image_alt?: string;
   rating_avg: number;
   review_count: number;
@@ -276,6 +277,7 @@ interface CatalogService {
   price_inr: number;
   duration_minutes: number;
   image_url: string;
+  animation_url: string;
   image_alt: string;
 }
 
@@ -321,6 +323,7 @@ function catalogServiceFields(category: CatalogCategory, service: CatalogService
     availability_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     time_slots: ['09:00', '11:00', '14:00', '16:00'],
     image_url: service.image_url,
+    animation_url: service.animation_url,
     image_alt: service.image_alt,
     images: [service.image_url],
     rating_avg: 0,
@@ -419,12 +422,19 @@ async function seedMongoMarketplace(db: Db): Promise<void> {
       if (existingDemoService) {
         if (
           existingDemoService.image_url !== item.image_url ||
+          existingDemoService.animation_url !== item.animation_url ||
           !Array.isArray(existingDemoService.images) ||
           existingDemoService.images[0] !== item.image_url
         ) {
           await db.collection('services').updateOne(
             {_id: existingDemoService._id},
-            {$set: {image_url: item.image_url, image_alt: item.image_alt, images: [item.image_url], updated_at: now}},
+            {$set: {
+              image_url: item.image_url,
+              animation_url: item.animation_url,
+              image_alt: item.image_alt,
+              images: [item.image_url],
+              updated_at: now,
+            }},
           );
         }
         continue;
@@ -582,10 +592,12 @@ function seedLocalStoreDefaults(store: LocalDbStore): LocalDbStore {
       if (existingDemoService) {
         if (
           existingDemoService.image_url !== item.image_url ||
+          existingDemoService.animation_url !== item.animation_url ||
           existingDemoService.images?.[0] !== item.image_url
         ) {
           Object.assign(existingDemoService, {
             image_url: item.image_url,
+            animation_url: item.animation_url,
             image_alt: item.image_alt,
             images: [item.image_url],
             updated_at: now,
@@ -1022,6 +1034,7 @@ function sanitizeService(
     time_slots: Array.isArray(svc.time_slots) ? svc.time_slots : [],
     images,
     image_url: String(svc.image_url || images[0] || ''),
+    animation_url: String(svc.animation_url || ''),
     image_alt: String(svc.image_alt || svc.title || 'Service'),
     rating_avg: Number(svc.rating_avg || 0),
     review_count: Number(svc.review_count || 0),
@@ -1145,14 +1158,29 @@ function validateServiceInput(
 
   if ('images' in data || !partial) {
     const rawImages = Array.isArray(data.images) ? data.images : [];
+    const isLocalIllustration = (url: string) =>
+      /^\/src\/assets\/illustrations\/services\/[a-z0-9-]+-(?:animated|static)\.svg$/i.test(url);
     const safeImages = rawImages
       .filter((u): u is string => typeof u === 'string')
       .map((u) => u.trim())
-      .filter((u) => u.startsWith('/uploads/') || u.startsWith('/src/assets/images/'))
+      .filter((u) => u.startsWith('/uploads/') || u.startsWith('/src/assets/images/') || isLocalIllustration(u))
       .slice(0, 5);
+    if (safeImages.length === 0) return {error: 'Upload at least one photo for this service.'};
     cleaned.images = safeImages;
     cleaned.image_url = safeImages[0] || '';
     cleaned.image_alt = cleanText(cleaned.title || data.title, 180) || 'Service';
+  }
+
+  if ('animation_url' in data || !partial) {
+    const animationUrl = typeof data.animation_url === 'string' ? data.animation_url.trim() : '';
+    const approvedAnimation =
+      !animationUrl ||
+      /^\/src\/assets\/illustrations\/services\/[a-z0-9-]+-(?:animated|static)\.svg$/i.test(animationUrl) ||
+      /^\/uploads\/[a-z0-9_-]+\.webp$/i.test(animationUrl);
+    if (!approvedAnimation) {
+      return {error: 'Animation must be an approved local SVG illustration or uploaded WebP.'};
+    }
+    cleaned.animation_url = animationUrl;
   }
 
   if ('is_active' in data) {
@@ -2797,6 +2825,7 @@ async function startServer() {
       time_slots: cleaned.time_slots as string[],
       images: cleaned.images as string[],
       image_url: cleaned.image_url as string,
+      animation_url: cleaned.animation_url as string,
       image_alt: cleaned.image_alt as string,
       rating_avg: 0,
       review_count: 0,

@@ -2,9 +2,14 @@ import catalog from '../../shared/catalog.json';
 
 export const SERVICE_CATEGORIES = catalog.categories.map(({services, ...category}) => category);
 
-function catalogServiceImage(categorySlug, title) {
+function catalogServiceAssets(categorySlug, title) {
   const category = catalog.categories.find((item) => item.slug === categorySlug);
-  return category?.services.find((service) => service.name === title)?.image_url || category?.image || '';
+  const service = category?.services.find((item) => item.name === title);
+  return {
+    animation_url: service?.animation_url || '',
+    image_url: service?.image_url || category?.image || '',
+    image_alt: service?.image_alt || title,
+  };
 }
 
 export const FEATURED_SHOWCASES = [
@@ -15,7 +20,7 @@ export const FEATURED_SHOWCASES = [
     provider: 'SERVORA Home Care',
     summary: 'A detailed clean for living spaces, bedrooms, kitchens, and bathrooms.',
     price: 1499,
-    image: catalogServiceImage('home-cleaning', 'Full Home Cleaning'),
+    ...catalogServiceAssets('home-cleaning', 'Full Home Cleaning'),
     alt: 'Home cleaning specialist at work in a bright home',
   },
   {
@@ -25,7 +30,7 @@ export const FEATURED_SHOWCASES = [
     provider: 'SERVORA Electrical Care',
     summary: 'Household wiring repairs and safety checks by a local professional.',
     price: 599,
-    image: catalogServiceImage('electrical-services', 'Wiring and Electrical Repair'),
+    ...catalogServiceAssets('electrical-services', 'Wiring and Electrical Repair'),
     alt: 'Electrical service professional inspecting a household panel',
   },
   {
@@ -35,7 +40,7 @@ export const FEATURED_SHOWCASES = [
     provider: 'SERVORA Beauty Care',
     summary: 'A relaxing at-home facial and skincare session with a clear service scope.',
     price: 999,
-    image: catalogServiceImage('beauty-wellness', 'Facial and Skincare'),
+    ...catalogServiceAssets('beauty-wellness', 'Facial and Skincare'),
     alt: 'At-home beauty and skincare service supplies',
   },
 ];

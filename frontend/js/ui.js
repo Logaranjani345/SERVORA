@@ -1,3 +1,5 @@
+import {SERVICE_CATEGORIES} from './data.js';
+
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -14,13 +16,24 @@ export function formatHistoricalAmount(amount, currencyReviewRequired = false) {
 }
 
 export function getServiceImage(service, categories = []) {
-  const serviceImage = service?.image_url || service?.images?.[0] || service?.image;
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const serviceImage =
+    service?.image_url ||
+    service?.images?.[0] ||
+    service?.image ||
+    (!reduceMotion && service?.animation_url);
   if (typeof serviceImage === 'string' && serviceImage.trim()) return serviceImage;
-  return categories.find((category) => category.slug === service?.category_slug)?.image || '';
+  return getServiceFallbackImage(service, categories);
 }
 
 export function getServiceFallbackImage(service, categories = []) {
-  return categories.find((category) => category.slug === service?.category_slug)?.image || '';
+  const category =
+    categories.find((item) => item.slug === service?.category_slug) ||
+    SERVICE_CATEGORIES.find((item) => item.slug === service?.category_slug);
+  return category?.image || '';
 }
 
 export function escapeHtml(value) {
@@ -82,6 +95,8 @@ export function renderImageWithFallback(src, alt, fallbackTitle, fallbackSrc = '
     <img
       src="${safeSrc}"
       alt="${safeAlt}"
+      loading="lazy"
+      decoding="async"
       ${safeFallbackSrc ? `data-fallback-src="${safeFallbackSrc}"` : ''}
       referrerpolicy="no-referrer"
       onerror="if (this.dataset.fallbackSrc && !this.dataset.fallbackAttempted) { this.dataset.fallbackAttempted = 'true'; this.src = this.dataset.fallbackSrc; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"

@@ -19,7 +19,14 @@ export function renderMerchantServicesPanel() {
 
   const selectedDays = editingSvc ? editingSvc.availability_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const slotsValue = editingSvc ? (editingSvc.time_slots || []).join(', ') : '09:00, 11:30, 14:00, 16:30';
-  const currentImages = editingSvc ? editingSvc.images || [] : [];
+  const currentImages = editingSvc
+    ? editingSvc.images?.length
+      ? editingSvc.images
+      : editingSvc.image_url
+        ? [editingSvc.image_url]
+        : []
+    : [];
+  const currentPreview = currentImages[0] || editingSvc?.animation_url || '';
 
   const categoryOptions = catList
     .map(
@@ -185,19 +192,18 @@ export function renderMerchantServicesPanel() {
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="svc-image-file">Upload Service Image (PNG, JPEG, or WebP, max 2 MB)</label>
-          <input id="svc-image-file" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" />
+          <label class="form-label" for="svc-image-file">Upload Service Photo (PNG, JPEG, or WebP, max 2 MB)</label>
+          <input id="svc-image-file" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" ${currentImages.length ? '' : 'required'} />
           <input type="hidden" id="svc-images-json" value="${escapeHtml(JSON.stringify(currentImages))}" />
+          <input type="hidden" id="svc-animation-url" value="${escapeHtml(editingSvc?.animation_url || '')}" />
           <div class="upload-preview-row" id="svc-image-preview">
-            ${currentImages
-              .map(
-                (url) => `
+          ${currentPreview
+            ? `
               <div class="upload-thumb">
-                ${renderImageWithFallback(url, 'Service preview', 'Uploaded')}
+              ${renderImageWithFallback(currentPreview, 'Service photo preview', 'Service photo', getServiceFallbackImage(editingSvc, catList))}
               </div>
-            `,
-              )
-              .join('')}
+          `
+            : ''}
           </div>
         </div>
 

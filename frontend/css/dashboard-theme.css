@@ -52,7 +52,7 @@ textarea {
   display: flex;
   flex-direction: column;
   width: 258px;
-  padding: 26px 18px 20px;
+  padding: 20px 18px 16px;
   overflow-y: auto;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
@@ -101,7 +101,7 @@ textarea {
 }
 
 .sidebar-section-label {
-  margin: 34px 11px 9px;
+  margin: 20px 11px 8px;
   color: var(--color-text-muted);
   font-size: 0.65rem;
   font-weight: 700;
@@ -118,7 +118,7 @@ textarea {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 12px;
   color: var(--color-text-secondary);
   background: transparent;
@@ -154,9 +154,9 @@ textarea {
 
 .sidebar-promo {
   position: relative;
-  min-height: 245px;
+  min-height: 180px;
   margin-top: auto;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   overflow: hidden;
   color: #fff;
   background: #59664f;
@@ -563,7 +563,11 @@ textarea {
   gap: 9px;
   overflow-x: auto;
   padding: 1px 1px 5px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.category-filter-row::-webkit-scrollbar {
+  display: none;
 }
 
 .category-chip {
@@ -607,7 +611,8 @@ textarea {
   overflow: hidden;
   background: var(--color-primary-soft);
   border: 1px solid var(--color-primary-border);
-  border-radius: 24px;
+  border-radius: 26px;
+  box-shadow: 0 16px 38px rgba(37, 40, 32, 0.055);
 }
 
 .feature-banner-copy {
@@ -742,7 +747,7 @@ textarea {
   overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 17px;
+  border-radius: 19px;
   box-shadow: var(--shadow-card);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -754,7 +759,7 @@ textarea {
 
 .market-service-image {
   position: relative;
-  aspect-ratio: 1.55 / 1;
+  aspect-ratio: 1.48 / 1;
   overflow: hidden;
   background: var(--color-bg-muted);
 }
@@ -769,6 +774,10 @@ textarea {
 
 .market-service-card:hover .market-service-image > img {
   transform: scale(1.04);
+}
+
+.popular-content-grid .market-service-card:first-child .market-service-image {
+  aspect-ratio: 1.28 / 1;
 }
 
 .market-service-category {
@@ -1399,7 +1408,7 @@ textarea {
   }
 
   .theme-toggle {
-    display: none;
+    display: inline-grid;
   }
 
   .profile-menu-toggle {

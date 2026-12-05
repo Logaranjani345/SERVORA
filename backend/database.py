@@ -114,6 +114,7 @@ def seed_marketplace_defaults(db: Database) -> None:
                             "duration_minutes": catalog_item["duration_minutes"],
                             "service_area": SERVICE_CATALOG["service_area"],
                             "image_url": catalog_item["image_url"],
+                            "animation_url": catalog_item["animation_url"],
                             "image_alt": catalog_item["image_alt"],
                             "images": [catalog_item["image_url"]],
                             "updated_at": now,
@@ -186,6 +187,7 @@ def seed_marketplace_defaults(db: Database) -> None:
             if existing_demo_service:
                 if (
                     existing_demo_service.get("image_url") != item["image_url"]
+                    or existing_demo_service.get("animation_url") != item["animation_url"]
                     or not existing_demo_service.get("images")
                     or existing_demo_service["images"][0] != item["image_url"]
                 ):
@@ -194,6 +196,7 @@ def seed_marketplace_defaults(db: Database) -> None:
                         {
                             "$set": {
                                 "image_url": item["image_url"],
+                                "animation_url": item["animation_url"],
                                 "image_alt": item["image_alt"],
                                 "images": [item["image_url"]],
                                 "updated_at": now,
@@ -236,6 +239,7 @@ def seed_marketplace_defaults(db: Database) -> None:
                     "availability_days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
                     "time_slots": ["09:00", "11:00", "14:00", "16:00"],
                     "image_url": item["image_url"],
+                    "animation_url": item["animation_url"],
                     "image_alt": item["image_alt"],
                     "images": [item["image_url"]],
                     "rating_avg": 0.0,

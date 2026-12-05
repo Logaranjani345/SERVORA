@@ -1556,6 +1556,8 @@ function attachEventListeners() {
       merchant_id: svc.merchant_id,
       merchant_name: svc.merchant?.business_name || 'Verified Merchant',
       image: getServiceImage(svc, appState.categories.length ? appState.categories : SERVICE_CATEGORIES),
+      animation_url: svc.animation_url || '',
+      image_url: svc.image_url || svc.images?.[0] || '',
       unit_price: Number(svc.price),
       duration_minutes: svc.duration_minutes,
       appointment_date: slotState.date,
@@ -1808,12 +1810,15 @@ function attachEventListeners() {
       const dataUrl = await readFileAsDataUrl(file);
       const uploaded = await api.uploadImage(dataUrl);
       const current = JSON.parse(hiddenInput.value || '[]');
-      const next = [uploaded.url, ...current].slice(0, 5);
+      const next = [uploaded.url, ...current.filter((url) => url !== uploaded.url)].slice(0, 5);
+      const categories = appState.categories.length ? appState.categories : SERVICE_CATEGORIES;
+      const fallbackImage = getServiceFallbackImage(
+        {category_slug: document.getElementById('svc-category')?.value},
+        categories,
+      );
       hiddenInput.value = JSON.stringify(next);
-      preview.innerHTML = next
-        .map((url) => `<div class="upload-thumb">${renderImageWithFallback(url, 'Uploaded preview', 'Uploaded')}</div>`)
-        .join('');
-      if (feedback) feedback.innerHTML = `<div class="alert alert-success">Image uploaded and attached to form.</div>`;
+      preview.innerHTML = `<div class="upload-thumb">${renderImageWithFallback(uploaded.url, 'Uploaded service photo preview', 'Service photo', fallbackImage)}</div>`;
+      if (feedback) feedback.innerHTML = `<div class="alert alert-success">Photo uploaded and attached to this service.</div>`;
     } catch (err) {
       if (feedback) feedback.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
     }
@@ -1855,6 +1860,7 @@ function attachEventListeners() {
       availability_days: days,
       time_slots,
       images,
+      animation_url: document.getElementById('svc-animation-url')?.value || '',
     };
 
     if (btn) {

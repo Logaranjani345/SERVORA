@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title-home-cleaning-bathroom-cleaning">
+  <title id="title-home-cleaning-bathroom-cleaning">Bathroom Cleaning — SERVORA service illustration</title>
+
+        <style>
+          .drift { transform-box: fill-box; transform-origin: center; animation: drift 3.8s ease-in-out infinite; }
+          .tool { transform-box: fill-box; transform-origin: center; animation: sway 4.4s ease-in-out infinite; }
+          .spark { animation: twinkle 3.5s ease-in-out infinite; }
+          @keyframes drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+          @keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+          @keyframes twinkle { 0%,100% { opacity: .42; } 50% { opacity: 1; } }
+          @media (prefers-reduced-motion: reduce) { .drift,.tool,.spark { animation: none !important; } }
+        </style>
+
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b9b79"/><stop offset="1" stop-color="#e7ede0"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".96"/><stop offset="1" stop-color="#e7ede0"/></linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#f0cfa8"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#46534b"/><stop offset="1" stop-color="#8b9b79"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#e7ede0" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="640" height="420" rx="34" fill="#f7f5ef"/>
+  <path d="M0 0h640v270c-92 35-176 12-276 30S135 355 0 301Z" fill="#e7ede0" opacity=".72"/>
+  <ellipse cx="323" cy="196" rx="224" ry="176" fill="url(#halo)"/>
+  <path d="M0 328c125-24 207 13 322-3s202-32 318-5v100H0Z" fill="#e6e2d8"/>
+  <ellipse cx="293" cy="340" rx="196" ry="25" fill="#344936" opacity=".12" filter="url(#shadow)"/>
+  <g class="drift">
+    <rect x="100" y="91" width="330" height="246" rx="34" fill="#fff" opacity=".67"/>
+    <path d="M122 278h285l-13 44H136z" fill="url(#warm)" opacity=".94"/>
+    <ellipse cx="267" cy="316" rx="138" ry="18" fill="#344936" opacity=".13"/>
+    <g transform="translate(144 132)"><path d="M48 30h62v41H48z" rx="8" fill="#fff" stroke="url(#edge)" stroke-width="5"/><path d="M38 71h84c-3 31-20 48-43 48S41 102 38 71Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="5"/><path d="M67 119v15h34v-15" fill="none" stroke="url(#edge)" stroke-width="6" stroke-linecap="round"/><path d="M59 83h41" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+  </g>
+  <g transform="translate(424 116)">
+    <ellipse cx="79" cy="224" rx="67" ry="13" fill="#344936" opacity=".13"/>
+    <path d="m46 175-13 46m70-46 15 46" stroke="#45554c" stroke-width="15" stroke-linecap="round"/>
+    <path d="M43 91c8-13 21-19 37-19s29 6 37 19l11 91H31z" fill="url(#accent)"/>
+    <path d="M56 77c-8-18-5-41 8-51 9-8 24-9 34-1 13 11 15 35 5 53l-24 9z" fill="#f1c8a9"/>
+    <path d="M56 49c0-24 15-36 34-31 12 3 18 15 17 29-7-7-14-10-21-9-7 12-17 17-30 16Z" fill="#4a423b"/>
+    <path d="m37 104-31 47m107-47 26 37" stroke="#f1c8a9" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="76" cy="57" r="2.4" fill="#463e38"/><path d="M75 68q8 6 15 0" fill="none" stroke="#bd8170" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="m57 107 49 0" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+  </g>
+  <g class="spark" fill="#8b9b79">
+    <path d="m482 43 5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <circle cx="118" cy="67" r="5"/><circle cx="539" cy="270" r="4"/>
+  </g>
+</svg>

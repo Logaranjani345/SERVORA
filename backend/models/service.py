@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from models.user import clean_text, utc_now_iso
@@ -120,14 +121,39 @@ def validate_service_payload(data: Any, partial: bool = False) -> Tuple[Optional
         for url in raw_images[:5]:
             if isinstance(url, str):
                 u = url.strip()
-                if u.startswith("/uploads/") or u.startswith("/src/assets/images/"):
+                if (
+                    u.startswith("/uploads/")
+                    or u.startswith("/src/assets/images/")
+                    or re.fullmatch(
+                        r"/src/assets/illustrations/services/[a-z0-9-]+-(?:animated|static)\.svg",
+                        u,
+                        re.IGNORECASE,
+                    )
+                ):
                     safe_images.append(u)
+        if not safe_images:
+            return None, "Upload at least one photo for this service."
         cleaned["images"] = safe_images
         cleaned["image_url"] = safe_images[0] if safe_images else ""
         if cleaned.get("title"):
             cleaned["image_alt"] = cleaned["title"]
         elif isinstance(data.get("image_alt"), str):
             cleaned["image_alt"] = clean_text(data["image_alt"], 180)
+
+    if "animation_url" in data or not partial:
+        animation_url = data.get("animation_url", "")
+        if not isinstance(animation_url, str):
+            return None, "Animation URL must be a string."
+        animation_url = animation_url.strip()
+        is_local_illustration = re.fullmatch(
+            r"/src/assets/illustrations/services/[a-z0-9-]+-(?:animated|static)\.svg",
+            animation_url,
+            re.IGNORECASE,
+        )
+        is_uploaded_webp = re.fullmatch(r"/uploads/[a-z0-9_-]+\.webp", animation_url, re.IGNORECASE)
+        if animation_url and not (is_local_illustration or is_uploaded_webp):
+            return None, "Animation must be an approved local SVG illustration or uploaded WebP."
+        cleaned["animation_url"] = animation_url
 
     if "is_active" in data:
         cleaned["is_active"] = bool(data.get("is_active"))
@@ -164,6 +190,7 @@ def sanitize_service_doc(
         "time_slots": service_doc.get("time_slots", []),
         "images": images,
         "image_url": service_doc.get("image_url") or (images[0] if images else ""),
+        "animation_url": service_doc.get("animation_url", ""),
         "image_alt": service_doc.get("image_alt") or service_doc.get("title", "Service"),
         "rating_avg": float(service_doc.get("rating_avg", 0)),
         "review_count": int(service_doc.get("review_count", 0)),

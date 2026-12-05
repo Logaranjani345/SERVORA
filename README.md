@@ -24,13 +24,14 @@ SERVORA connects customers who need local services with independent merchants an
 ### 1. Customer
 - Register and sign in securely with hashed passwords (`PBKDF2`/`Werkzeug`) and signed session tokens.
 - Browse and filter active services by keyword, category, location/area, price range, minimum rating, availability (`weekdays` / `weekends`), and sort order.
+- View a distinct, locally stored Pexels photograph for each catalog service; `shared/service-image-sources.json` maps every service to its photo and source metadata. Distinct animated SVG assets remain available through `animation_url`, with category-specific static illustrations used as image fallbacks.
 - Use the **Service Finder Assistant** (`POST /api/assistant/recommend`) powered server-side by `@google/genai` (`gemini-4-hydrogen`) when `GEMINI_API_KEY` is configured (or catalog keyword matching when omitted).
 - View service details, live date/time slot availability (`GET /api/appointments/slots`), merchant profiles, and verified customer reviews.
 - Add services to cart, attach street address, landmarks, gate directions, optional opt-in browser geolocation coordinates, and **Request a Call from Merchant**.
 - Complete checkout via Razorpay sandbox or HMAC-signed test checkout verification, track booking lifecycle updates, submit 1–5 star ratings and reviews after booking completion, bookmark **Saved Services**, submit listing reports, and manage in-app notifications.
 
 ### 2. Merchant
-- Register a business profile, upload business profile photos and service photos (`POST /api/uploads/image`, PNG/JPEG/WebP up to 2 MB with magic-byte validation).
+- Register a business profile, upload business profile photos and a separate photograph for each service (`POST /api/uploads/image`, PNG/JPEG/WebP up to 2 MB with magic-byte validation); the service photo is stored on that service record.
 - Create, edit, activate/deactivate, and delete services with custom operating days, appointment time slots, and pricing.
 - Manage incoming bookings (`pending` → `confirmed` → `in_progress` → `completed` or `rejected`), view assigned customer phone details and `tel:` call triggers when location assistance is requested, and save arrival notes (`clarified_location`).
 - Track business statistics, customer reviews, and real-time in-app notifications.
